@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Header from './components/common/Header.jsx';
+import BottomNavigation from './components/common/BottomNavigation.jsx';
 import Toast from './components/common/Toast.jsx';
 import PlayerList from './components/PlayerPool/PlayerList.jsx';
 import MatchSetup from './components/MatchSetup/MatchSetup.jsx';
@@ -7,21 +8,19 @@ import ScoringScreen from './components/Scoring/ScoringScreen.jsx';
 import MatchSummary from './components/MatchSummary/MatchSummary.jsx';
 import MatchList from './components/MatchList/MatchList.jsx';
 import { getActiveMatch, getAllPlayers } from './db/operations.js';
-import { initBackgroundSync, resetAllData } from './sync/sync.js';
 
 const VALID_TABS = ['scoring', 'setup', 'players', 'matches', 'summary'];
 
 function getTabFromHash() {
-  if (typeof window === 'undefined') return 'scoring';
+  if (typeof window === 'undefined') return 'matches';
   const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0];
   return VALID_TABS.includes(raw) ? raw : null;
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState(() => getTabFromHash() || 'scoring');
+  const [activeTab, setActiveTab] = useState(() => ['players', 'setup'].includes(getTabFromHash()) ? getTabFromHash() : 'matches');
   const [activeMatch, setActiveMatch] = useState(null);
   const [viewingSummaryMatch, setViewingSummaryMatch] = useState(null);
-  const [initialOpeners, setInitialOpeners] = useState(null);
   const [players, setPlayers] = useState([]);
   const [toast, setToast] = useState(null);
 
@@ -36,14 +35,6 @@ export default function App() {
       }
     }
     setActiveTab(newTab);
-  };
-
-  const handleGoBack = () => {
-    if (window.history.length > 1) {
-      window.history.back();
-    } else {
-      navigateTab('scoring');
-    }
   };
 
   const showToast = (message, type = 'info') => {
@@ -82,30 +73,22 @@ export default function App() {
       if (tab) {
         setActiveTab(tab);
       } else {
-        setActiveTab('scoring');
+        setActiveTab('matches');
       }
     };
 
     window.addEventListener('popstate', handlePopState);
     window.addEventListener('hashchange', handlePopState);
 
-    // Normalize initial URL hash if empty
-    if (!window.location.hash) {
-      const initial = getTabFromHash() || 'scoring';
-      window.history.replaceState(null, '', `#/${initial}`);
-    }
+    const initial = ['players', 'setup'].includes(getTabFromHash()) ? getTabFromHash() : 'matches';
+    window.history.replaceState(null, '', `#/${initial}`);
 
     refreshPlayers();
     checkActiveMatch();
-    const cleanupSync = initBackgroundSync(async () => {
-      await refreshPlayers();
-      await checkActiveMatch();
-    });
 
     return () => {
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('hashchange', handlePopState);
-      cleanupSync();
     };
   }, []);
 
@@ -116,10 +99,9 @@ export default function App() {
     }
   }, [activeTab, viewingSummaryMatch]);
 
-  const handleMatchStarted = (match, openers) => {
+  const handleMatchStarted = (match) => {
     refreshPlayers();
     setActiveMatch(match);
-    setInitialOpeners(openers);
     navigateTab('scoring');
     showToast('Match started', 'success');
   };
@@ -143,74 +125,26 @@ export default function App() {
     }
   };
 
-  const handleResetAll = async () => {
-    const confirmed = window.confirm("Are you sure you want to clear all matches, players, and ball events? This will reset the app completely fresh.");
-    if (!confirmed) return;
-    try {
-      await resetAllData();
-      await refreshPlayers();
-      setActiveMatch(null);
-      setViewingSummaryMatch(null);
-      navigateTab('setup');
-      showToast('All records cleared successfully', 'info');
-    } catch (err) {
-      showToast(err.message, 'danger');
-    }
-  };
-
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
-      <Header
-        activeTab={activeTab}
-        setActiveTab={navigateTab}
-        hasActiveMatch={Boolean(activeMatch && (activeMatch.status === 'innings1' || activeMatch.status === 'innings2'))}
-        onResetAll={handleResetAll}
-        onBack={handleGoBack}
-      />
+      <Header setActiveTab={navigateTab} />
+      <BottomNavigation activeTab={activeTab} onNavigate={navigateTab} />
 
-        <main className="flex-1 w-full max-w-6xl mx-auto p-2 sm:p-4 md:p-6 transition-opacity duration-150">
+        <main className="flex-1 w-full max-w-6xl mx-auto p-1 sm:p-2 md:p-3 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-24 md:pb-24 transition-opacity duration-150">
           {/* SCORING / LIVE MATCH TAB */}
           {activeTab === 'scoring' && (
             activeMatch ? (
               <ScoringScreen
+                key={activeMatch._id}
                 match={activeMatch}
                 players={players}
-                initialOpeners={initialOpeners}
+                onMatchUpdated={setActiveMatch}
                 onMatchCompleted={handleMatchCompleted}
                 showToast={showToast}
               />
             ) : (
-              <div className="max-w-md mx-auto p-4 pt-16 text-center space-y-4 font-sans text-slate-900">
-                <div className="bg-white border-2 border-slate-300 rounded-3xl p-8 shadow-sm space-y-5">
-                  <div className="w-16 h-16 mx-auto rounded-2xl bg-red-50 border-2 border-red-200 flex items-center justify-center text-red-600 shadow-xs">
-                    <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-black text-slate-900">No Live Match</h2>
-                    <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                      There is currently no match in progress.
-                    </p>
-                  </div>
-                  <div className="space-y-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => navigateTab('setup')}
-                      className="w-full py-3.5 bg-red-600 hover:bg-red-700 active:scale-95 text-white font-black text-sm rounded-2xl shadow-xs transition"
-                    >
-                      Start a Match
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigateTab('matches')}
-                      className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition"
-                    >
-                      View Match History
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <MatchList onSelectMatch={handleSelectMatch}
+              onMatchDeleted={id => { if (activeMatch?._id === id) setActiveMatch(null); }} onNewMatch={() => navigateTab('setup')} showToast={showToast} />
             )
           )}
 
@@ -235,6 +169,7 @@ export default function App() {
           {activeTab === 'matches' && (
             <MatchList
               onSelectMatch={handleSelectMatch}
+              onMatchDeleted={id => { if (activeMatch?._id === id) setActiveMatch(null); }}
               onNewMatch={() => navigateTab('setup')}
               showToast={showToast}
             />
@@ -245,7 +180,8 @@ export default function App() {
             <MatchSummary
               match={viewingSummaryMatch}
               players={players}
-              onBack={handleGoBack}
+              onBack={() => navigateTab('matches')}
+              onNewMatch={() => navigateTab('setup')}
               showToast={showToast}
             />
           )}

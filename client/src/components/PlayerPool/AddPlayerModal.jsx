@@ -82,11 +82,11 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[9999] w-screen h-screen min-h-screen min-w-full bg-black/60 flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-[9999] w-screen h-screen min-h-screen min-w-full bg-black/60 flex items-center justify-center p-1 sm:p-2 overflow-y-auto"
     >
       <div
         ref={modalRef}
-        className="my-auto bg-white border-2 border-slate-300 rounded-2xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-xl"
+        className="my-auto bg-white border-2 border-slate-300 rounded-lg w-full max-w-md p-5 sm:p-3 space-y-4 shadow-xl"
       >
         <div className="flex justify-between items-center pb-2 border-b-2 border-slate-100">
           <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
@@ -96,7 +96,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+            className="w-8 h-8 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
             title="Close"
           >
             {/* Bold straight-line cross icon */}
@@ -125,7 +125,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
               placeholder="e.g. Ahmed Ali"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-red-500 transition"
+              className="w-full bg-slate-50 border-2 border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-red-500 transition"
             />
           </div>
 
@@ -139,7 +139,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
               placeholder="e.g. Right-arm Fast, All-rounder"
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-red-500 transition"
+              className="w-full bg-slate-50 border-2 border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-red-500 transition"
             />
           </div>
 
@@ -150,7 +150,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
                 type="checkbox"
                 checked={isGuest}
                 onChange={(e) => setIsGuest(e.target.checked)}
-                className="w-4 h-4 rounded border-2 border-slate-300 text-red-600 focus:ring-0 accent-red-600"
+                className="w-4 h-4 rounded-md border-2 border-slate-300 text-red-600 focus:ring-0 accent-red-600"
               />
               <span>Mark as Guest (Excluded from career statistics)</span>
             </label>
@@ -158,20 +158,20 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
 
           {/* Similar Warning Dialog */}
           {similarWarning && (
-            <div className="bg-red-50 border-2 border-red-200 rounded-2xl p-3.5 space-y-2 text-xs text-red-800">
+            <div className="bg-red-50 border-2 border-red-200 rounded-md p-2 space-y-2 text-xs text-red-800">
               <p className="font-bold">{similarWarning.warning}</p>
               <div className="flex gap-2 justify-end">
                 <button
                   type="button"
                   onClick={() => setSimilarWarning(null)}
-                  className="px-3 py-1 bg-white border border-slate-300 text-slate-700 font-bold rounded-xl"
+                  className="px-3 py-1 bg-white border border-slate-300 text-slate-700 font-bold rounded-md"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSubmit(null, true)}
-                  className="px-3.5 py-1 bg-red-600 text-white font-black rounded-xl shadow-xs"
+                  className="px-3.5 py-1 bg-red-600 text-white font-black rounded-md shadow-xs"
                 >
                   Add Anyway
                 </button>
@@ -184,14 +184,14 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition"
+              className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-md transition"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2.5 bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-black rounded-xl shadow-xs transition"
+              className="px-5 py-2.5 bg-red-600 hover:bg-red-700 active:opacity-90 text-white text-xs font-black rounded-md shadow-xs transition"
             >
               {submitting ? 'Creating...' : 'Create Player'}
             </button>

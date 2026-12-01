@@ -1,9 +1,18 @@
 import { db } from './db.js';
 import { generateUUID, levenshteinDistance } from '../utils/helpers.js';
 import { computeInningsState } from '../engine/engine.js';
-import { triggerSync } from '../sync/sync.js';
+
+const rosterIds = team => Array.isArray(team?.playerIds) ? team.playerIds : (team?.players || []).map(p => p._id);
 
 // --- Player Operations ---
+
+export async function resetAllData() {
+  await db.transaction('rw', [db.players, db.matches, db.events], async () => {
+    await db.events.clear();
+    await db.matches.clear();
+    await db.players.clear();
+  });
+}
 
 export async function getAllPlayers() {
   const players = await db.players.toArray();
@@ -57,11 +66,9 @@ export async function addPlayer({ name, role = '', isGuest = 0 }) {
     isGuest: isGuest ? 1 : 0,
     createdAt: now,
     updatedAt: now,
-    synced: 0
   };
 
   await db.players.add(player);
-  triggerSync();
   return player;
 }
 
@@ -74,9 +81,36 @@ export async function makePlayerPermanent(playerId) {
   await db.players.update(playerId, {
     isGuest: 0,
     updatedAt: now,
-    synced: 0
   });
-  triggerSync();
+}
+
+export async function deletePlayer(playerId) {
+  await db.transaction('rw', [db.players, db.matches], async () => {
+    const player = await db.players.get(playerId);
+    if (!player) return;
+    const matches = await db.matches.toArray();
+    const related = matches.filter(m => [m.team1, m.team2].some(team => rosterIds(team).includes(playerId)));
+    if (related.some(m => ['innings1', 'innings2'].includes(m.status))) {
+      throw new Error('This player is in a live match. Finish or delete that match first.');
+    }
+    for (const match of related) {
+      for (const key of ['team1', 'team2']) {
+        const team = match[key];
+        if (rosterIds(team).includes(playerId) && !team.players?.some(p => p._id === playerId)) {
+          team.players = [...(team.players || []), { _id: player._id, name: player.name, isGuest: player.isGuest }];
+        }
+      }
+      await db.matches.put(match);
+    }
+    await db.players.delete(playerId);
+  });
+}
+
+export async function deleteMatch(matchId) {
+  await db.transaction('rw', [db.matches, db.events], async () => {
+    await db.events.where('matchId').equals(matchId).delete();
+    await db.matches.delete(matchId);
+  });
 }
 
 /**
@@ -85,7 +119,7 @@ export async function makePlayerPermanent(playerId) {
 export async function getPlayerCareerStats(playerId) {
   const allMatches = await db.matches.toArray();
   const playerMatches = allMatches.filter(m =>
-    m.team1?.playerIds?.includes(playerId) || m.team2?.playerIds?.includes(playerId)
+    rosterIds(m.team1).includes(playerId) || rosterIds(m.team2).includes(playerId)
   );
 
   const batting = {
@@ -113,29 +147,21 @@ export async function getPlayerCareerStats(playerId) {
   };
 
   const matchLogs = [];
+  const failedMatches = [];
 
   for (const match of playerMatches) {
-    const isTeam1 = match.team1?.playerIds?.includes(playerId);
+    const isTeam1 = rosterIds(match.team1).includes(playerId);
     const playerTeam = isTeam1 ? match.team1 : match.team2;
     const opponentTeam = isTeam1 ? match.team2 : match.team1;
 
-    const team1BatsFirst = match.battingFirstTeamKey === 'team1';
-    const inn1Batting = team1BatsFirst ? match.team1.playerIds : match.team2.playerIds;
-    const inn1Bowling = team1BatsFirst ? match.team2.playerIds : match.team1.playerIds;
-
-    const allEvents = await db.events
-      .where('matchId')
-      .equals(match._id)
-      .and(e => e.isDeleted === 0)
-      .toArray();
-
-    const inn1Events = allEvents.filter(e => e.innings === 1).sort((a, b) => a.sequence - b.sequence);
-    const inn2Events = allEvents.filter(e => e.innings === 2).sort((a, b) => a.sequence - b.sequence);
-
-    const state1 = computeInningsState(match.rules, inn1Events, inn1Batting, inn1Bowling);
-    const state2 = (inn2Events.length > 0 || match.status === 'completed' || match.status === 'innings2')
-      ? computeInningsState(match.rules, inn2Events, inn1Bowling, inn1Batting, { target: state1.runs + 1 })
-      : null;
+    const team1BatsFirst = match.battingFirstTeamKey !== 'team2';
+    let state1, state2;
+    try {
+      ({ first: state1, second: state2 } = await getMatchScorecards(match));
+    } catch (error) {
+      failedMatches.push({ matchId: match._id, title: `${match.team1?.name || 'Team 1'} vs ${match.team2?.name || 'Team 2'}`, error: error.message });
+      continue;
+    }
 
     let matchBatting = { batted: false, runs: 0, balls: 0, fours: 0, sixes: 0, isOut: false, dismissal: null };
     let matchBowling = { bowled: false, oversText: '0.0', legalBalls: 0, runs: 0, wickets: 0, maidens: 0, economy: '0.00' };
@@ -157,7 +183,7 @@ export async function getPlayerCareerStats(playerId) {
         }
       } else {
         const bwStat = st.bowlerStats.get(playerId);
-        if (bwStat && (bwStat.legalBalls > 0 || bwStat.runs > 0)) {
+        if (bwStat && (bwStat.legalBalls > 0 || bwStat.runs > 0 || bwStat.wickets > 0 || bwStat.wides > 0 || bwStat.noBalls > 0)) {
           matchBowling = {
             bowled: true,
             oversText: bwStat.oversText,
@@ -198,7 +224,7 @@ export async function getPlayerCareerStats(playerId) {
 
       const [bestW, bestR] = (bowling.bestFigures || '0/999').split('/').map(Number);
       if (
-        matchBowling.wickets > bestW ||
+        bowling.innings === 1 || matchBowling.wickets > bestW ||
         (matchBowling.wickets === bestW && matchBowling.runs < bestR && matchBowling.legalBalls > 0)
       ) {
         bowling.bestFigures = `${matchBowling.wickets}/${matchBowling.runs}`;
@@ -243,7 +269,8 @@ export async function getPlayerCareerStats(playerId) {
   const recentLogs = [...matchLogs].sort((a, b) => new Date(b.date) - new Date(a.date));
 
   return {
-    totalMatches: playerMatches.length,
+    totalMatches: matchLogs.length,
+    failedMatches,
     batting,
     bowling,
     matchLogs: recentLogs,
@@ -260,21 +287,44 @@ export async function createMatch(matchData) {
     team1: matchData.team1,
     team2: matchData.team2,
     rules: matchData.rules,
+    openers: matchData.openers || {},
     battingFirstTeamKey: matchData.battingFirstTeamKey || 'team1',
     status: 'innings1',
     result: null,
     createdAt: now,
     updatedAt: now,
-    synced: 0
   };
 
   await db.matches.add(match);
-  triggerSync();
   return match;
 }
 
 export async function getMatch(matchId) {
   return db.matches.get(matchId);
+}
+
+export async function getMatchScorecards(match) {
+  const normalizeTeam = (team, fallback) => ({ ...team, name: team?.name || fallback, playerIds: rosterIds(team) });
+  const team1 = normalizeTeam(match.team1, 'Team 1');
+  const team2 = normalizeTeam(match.team2, 'Team 2');
+  if (!team1.playerIds.length || !team2.playerIds.length) throw new Error('Saved team roster is missing.');
+  const firstTeam = match.battingFirstTeamKey !== 'team2' ? team1 : team2;
+  const secondTeam = match.battingFirstTeamKey !== 'team2' ? team2 : team1;
+  const [events1, events2] = await Promise.all([getInningsEvents(match._id, 1), getInningsEvents(match._id, 2)]);
+  const rules = { ...match.rules, playersPerSide: match.rules?.playersPerSide || firstTeam.playerIds.length };
+  const first = computeInningsState(rules, events1, firstTeam.playerIds, secondTeam.playerIds, match.openers?.innings1);
+  const second = events2.length || match.status === 'innings2' || match.status === 'completed'
+    ? computeInningsState({ ...rules, playersPerSide: match.rules?.playersPerSide || secondTeam.playerIds.length }, events2, secondTeam.playerIds, firstTeam.playerIds, { ...match.openers?.innings2, target: first.runs + 1 })
+    : null;
+  return { first, second, firstTeam, secondTeam };
+}
+
+export async function getMatchHistory() {
+  const matches = await getAllMatches();
+  return Promise.all(matches.map(async match => {
+    try { return { match, ...await getMatchScorecards(match) }; }
+    catch (error) { return { match, error: error.message }; }
+  }));
 }
 
 export async function getAllMatches() {
@@ -292,9 +342,7 @@ export async function updateMatch(matchId, updates) {
   await db.matches.update(matchId, {
     ...updates,
     updatedAt: now,
-    synced: 0
   });
-  triggerSync();
 }
 
 // --- Event Operations (Event-Sourced Scoring) ---
@@ -308,13 +356,11 @@ export async function addEvent(eventData) {
     sequence: eventData.sequence,
     type: eventData.type,
     isDeleted: 0,
-    synced: 0,
     timestamp: now,
     ...eventData
   };
 
   await db.events.add(event);
-  triggerSync();
   return event;
 }
 
@@ -322,7 +368,7 @@ export async function getInningsEvents(matchId, innings = 1) {
   const list = await db.events
     .where('matchId')
     .equals(matchId)
-    .and(e => e.innings === innings && e.isDeleted === 0)
+    .and(e => Number(e.innings ?? 1) === innings && e.isDeleted !== 1 && e.isDeleted !== true)
     .toArray();
 
   return list.sort((a, b) => a.sequence - b.sequence);
@@ -332,7 +378,7 @@ export async function getAllMatchEvents(matchId) {
   const list = await db.events
     .where('matchId')
     .equals(matchId)
-    .and(e => e.isDeleted === 0)
+    .and(e => e.isDeleted !== 1 && e.isDeleted !== true)
     .toArray();
 
   return list.sort((a, b) => {
@@ -350,10 +396,8 @@ export async function softDeleteLastEvent(matchId, innings = 1) {
 
   await db.events.update(lastEvent._id, {
     isDeleted: 1,
-    synced: 0,
     updatedAt: now
   });
-  triggerSync();
 
   return lastEvent;
 }

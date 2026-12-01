@@ -1,15 +1,15 @@
 # Cricket Scorer — SPEC.md
 
-> **Status:** APPROVED (with amendments) — Phase 2 next.
-> **Date:** 2026-11-22
+> **Status:** Device-only storage; cloud synchronization removed.
+> **Updated:** 2026-12-01
 
 ---
 
 ## 1  Overview
 
 A mobile-first, offline-first cricket scoring PWA for casual weekend matches.
-Scores are recorded on the phone, stored locally in IndexedDB, and pushed
-one-way to a MongoDB Atlas backend when connectivity is available.
+Scores, players, match openers, and ball events are stored only in IndexedDB on the device.
+There is no remote database or synchronization. CSV exports work offline.
 
 No auth, no ads, no professional-cricket features.  One repo, one deployable
 service.
@@ -24,9 +24,7 @@ service.
 | Styling | Tailwind CSS 3 |
 | Offline DB | Dexie.js (IndexedDB) |
 | PWA | vite-plugin-pwa (Workbox, precache app shell) |
-| Server | Express 4 (Node ≥ 18) |
-| Database | MongoDB Atlas via Mongoose 8 |
-| Connection string | `MONGODB_URI` env var only — never hardcoded |
+| Server | Express 5 (static app hosting and health endpoint) |
 | Deploy target | Render free tier (single web service) |
 
 No Firebase, no third-party backend, no signup/login, no extra cloud services.
@@ -38,7 +36,7 @@ No Firebase, no third-party backend, no signup/login, no extra cloud services.
 ```
 cricket-scorer/
 ├── package.json                  # Root scripts, concurrently
-├── .env.example                  # MONGODB_URI=mongodb+srv://...
+├── .env.example                  # Optional PORT=5000
 ├── .gitignore
 ├── README.md
 ├── SPEC.md
@@ -46,7 +44,7 @@ cricket-scorer/
 ├── client/
 │   ├── package.json              # "type": "module", React, Vite, Tailwind, Dexie
 │   ├── index.html
-│   ├── vite.config.js            # proxy /api → Express in dev
+│   ├── vite.config.js            # React and offline PWA build
 │   ├── tailwind.config.js
 │   ├── postcss.config.js
 │   ├── public/
@@ -63,9 +61,7 @@ cricket-scorer/
 │       ├── db/
 │       │   ├── db.js             # Dexie schema & singleton
 │       │   └── operations.js     # CRUD helpers (players, matches, balls)
-│       ├── sync/
-│       │   └── sync.js           # Push logic, retry, backoff
-│       ├── hooks/                # useMatch, usePlayers, useSync, etc.
+│       ├── hooks/                # optional React hooks
 │       ├── components/
 │       │   ├── PlayerPool/       # Add/edit/list players
 │       │   ├── MatchSetup/       # Configure & start a match
@@ -83,29 +79,20 @@ cricket-scorer/
 │           └── helpers.js        # UUID, formatting, Levenshtein
 │
 └── server/
-    ├── index.js                  # Express entry — serves API + built client
-    ├── db.js                     # Mongoose connection
-    ├── models/
-    │   ├── Player.js
-    │   ├── Match.js
-    │   └── Ball.js
-    ├── routes/
-    │   ├── sync.js               # POST /api/sync/push
-    │   └── health.js             # GET /api/health
-    └── middleware/
-        └── requireAdmin.js       # Placeholder: calls next()
+    ├── index.js                  # Static hosting
+    └── routes/
+        └── health.js             # GET /api/health
 ```
 
 ### Dev / build scripts (root `package.json`)
 
 | Script | Command | Purpose |
 |---|---|---|
-| `npm run dev` | `concurrently "npm run dev:client" "npm run dev:server"` | Client on :5173, server on :3000 |
-| `npm run dev:client` | `cd client && npx vite` | Vite dev server |
-| `npm run dev:server` | `node --watch server/index.js` | Express with auto-reload |
+| `npm run client` | `npm --prefix client run dev` | Vite dev server on :5173 |
+| `npm run server` | `node server/index.js` | Static hosting on :5000 |
 | `npm run build` | `cd client && npm run build` | Produces `client/dist/` |
 | `npm start` | `node server/index.js` | Production: Express serves dist + API |
-| `npm test` | `node --test client/src/engine/*.test.js` | Engine unit tests |
+| `npm test` | Node test runner across engine, db, and utils | Scoring, persistence, and CSV regressions |
 
 Render config: **build** `npm install && cd client && npm install && npm run build`,
 **start** `npm start`.
@@ -124,17 +111,15 @@ Render config: **build** `npm install && cd client && npm install && npm run bui
 | `createdAt` | Date | |
 | `updatedAt` | Date | |
 
-Client-side only: `synced` (Number 0 \| 1, Dexie column).
 
 > **Dexie rule:** Never index booleans. All flag fields stored as `0` / `1`
-> in IndexedDB (`synced`, `isGuest`, `isDeleted`).  Mongoose schemas use
-> `Boolean` on the server; the sync layer converts between the two.
+> in IndexedDB (`isGuest`, `isDeleted`).
 
 **Duplicate prevention:** Before saving, lowercase-trim and reject exact matches.
 Warn (but allow) when Levenshtein distance ≤ 2 to an existing name.
 
 **Guest → permanent:** A "Make Permanent" action sets `isGuest = 0` and
-marks the record unsynced (`synced = 0`) so the change is pushed.
+updates the local player record.
 
 ### 4.2  Match
 
@@ -144,13 +129,13 @@ marks the record unsynced (`synced = 0`) so the change is pushed.
 | `team1` | `{ name, playerIds: [UUID] }` | Ordered roster |
 | `team2` | `{ name, playerIds: [UUID] }` | |
 | `rules` | Object (see §5) | Frozen at match creation |
+| `openers` | Object | Per-innings opening striker, non-striker, and bowler IDs |
 | `battingFirstTeamKey` | `'team1'` \| `'team2'` | |
 | `status` | Enum | `setup` · `innings1` · `innings2` · `completed` · `abandoned` |
 | `result` | Object \| null | `{ winner, margin, summary }` |
 | `createdAt` | Date | |
 | `updatedAt` | Date | |
 
-Client-side only: `synced` (Number 0 | 1).
 
 ### 4.3  Ball / Event
 
@@ -192,13 +177,9 @@ strike swap by the scorer).
 | `batsmanId` | String (UUID) | Striker **before** the swap (for readability) |
 | `nonStrikerId` | String (UUID) | Non-striker **before** the swap |
 
-Client-side only: `synced` (Number 0 | 1).
 
-> **`isDeleted` rationale:** Undo must never hard-delete a ball that has
-> already been synced to the server.  Instead, undo sets `isDeleted = 1` and
-> marks the record unsynced (`synced = 0`).  The next sync push upserts the
-> updated record on the server, where it is also marked deleted.  The scoring
-> engine and all Dexie queries **filter out** `isDeleted = 1` events.
+> **`isDeleted` rationale:** Undo preserves the event for inspection and marks it deleted.
+> The engine and queries exclude deleted events.
 
 **`nonStrikerId` is nullable:** This is the key schema-level support for the
 last-man rule.  When only one batsman remains, `nonStrikerId` is recorded as
@@ -364,12 +345,10 @@ Undo never hard-deletes records.  Instead:
 
 1. Find the last event (highest `sequence` in the current innings) where
    `isDeleted = 0`.
-2. Set `isDeleted = 1` and `synced = 0` on that record.
+2. Set `isDeleted = 1` on that record.
 3. The UI re-runs `computeInningsState` on the remaining non-deleted events.
 
-Because the event is kept in Dexie (and later upserted on the server with
-`isDeleted: true`), already-synced balls are never lost — the server receives
-the soft-delete flag on the next push.
+The original event stays in IndexedDB; only its deletion flag changes.
 
 The engine receives only non-deleted events, so state derivation is unchanged
 and **always correct** — including across the last-man boundary: soft-deleting
@@ -555,14 +534,14 @@ consecutive overs.  The "pick different bowler" constraint is waived.
 ### 9.1  Schema
 
 ```js
-db.version(1).stores({
-  players: '_id, name, isGuest, updatedAt, synced',
-  matches: '_id, status, updatedAt, synced',
-  events:  '_id, matchId, innings, sequence, isDeleted, synced',
+db.version(2).stores({
+  players: '_id, name, isGuest, updatedAt',
+  matches: '_id, status, updatedAt',
+  events:  '_id, matchId, innings, sequence, isDeleted',
 });
 ```
 
-> **Index types:** `synced`, `isGuest`, and `isDeleted` are stored as `0` / `1`
+> **Index types:** `isGuest` and `isDeleted` are stored as `0` / `1`
 > (Number), never Boolean.  Dexie does not reliably index booleans.
 
 ### 9.2  Guarantees
@@ -572,117 +551,21 @@ db.version(1).stores({
   entire app shell on first visit.  Subsequent visits open instantly offline.
 - IndexedDB operations are fast and synchronous from the UI perspective
   (Dexie returns promises, but they resolve from local storage).
-- The `synced` flag is updated only after a successful server push response.
+- Schema upgrades preserve the existing database and records.
 - All queries for active events filter `isDeleted = 0` (or omit deleted rows).
 
 ---
 
-## 10  Server + MongoDB
+## 10  Static hosting
 
-### 10.1  Express setup (`server/index.js`)
+Express serves `client/dist` and `GET /api/health`. Only `PORT` is configurable
+(default 5000). No scoring data is sent to the server.
 
-```
-1. Load .env (dotenv)
-2. Connect Mongoose to MONGODB_URI
-3. Mount routes:
-   - GET  /api/health           → { status: 'ok', db: 'connected'|'disconnected' }
-   - POST /api/sync/push        → (requireAdmin middleware) upsert players, matches, balls
-4. Serve client/dist/ as static
-5. SPA fallback: all other GET → client/dist/index.html
-6. Listen on PORT (default 3000)
-```
+## 11  Local data lifecycle
 
-### 10.2  Mongoose models
-
-Mirror the client models (§4) with the client-generated UUID as `_id`.
-
-**Player:** `{ _id, name, isGuest, createdAt, updatedAt }`
-
-**Match:** `{ _id, team1, team2, rules, battingFirstTeamKey, status, result, createdAt, updatedAt }`
-  - `rules` is a free-form sub-document preserving the exact match rules
-    including `lastManBatsAlone`.
-
-**Ball:** `{ _id, matchId, innings, sequence, type, isDeleted, batsmanId, nonStrikerId, bowlerId, legal, runsOffBat, extraType, extraRuns, isFreeHit, wicket, timestamp }`
-  - `nonStrikerId` explicitly accepts `null`.
-  - `type` is `'delivery'` or `'swap'`.
-  - `isDeleted` is `Boolean` (server-side).  The sync layer converts from
-    client `0`/`1` to server `true`/`false`.
-
-### 10.3  POST /api/sync/push
-
-```
-Request body (JSON, max 5 MB):
-{
-  players: [ PlayerDoc, ... ],
-  matches: [ MatchDoc, ... ],
-  events:  [ EventDoc, ... ]    // includes soft-deleted events (isDeleted: true)
-}
-
-Logic:
-- For each player:  upsert by _id (updateOne with upsert:true)
-- For each match:   upsert by _id
-- For each event:   upsert by _id (soft-deleted events are upserted normally)
-- All upserts are idempotent: re-pushing the same UUID never creates duplicates.
-
-Response 200:
-{
-  accepted: { players: [id,...], matches: [id,...], events: [id,...] }
-}
-
-Error 400: validation failure (details in response body).
-Error 500: DB error.
-```
-
-### 10.4  `requireAdmin` middleware
-
-```js
-// Placeholder — currently passes through.
-// Auth can be added here later (PIN, token, etc.)
-function requireAdmin(req, res, next) { next(); }
-```
-
-Applied to: `POST /api/sync/push` and any future write endpoints.
-
-### 10.5  Validation & safety
-
-- `express.json({ limit: '5mb' })` — reject oversized payloads.
-- Validate array structure and required fields before upserting.
-- Helmet for basic security headers (optional but recommended).
-- No CORS needed (same origin).
-
----
-
-## 11  Sync Behaviour (Client)
-
-### 11.1  Trigger points
-
-1. **App open** — push any unsynced records.
-2. **`online` event** — push when connectivity is restored.
-3. **After each ball is recorded** — debounced push (5-second delay) so data
-   trickles to the server in near-real-time when online, without blocking
-   scoring.
-
-### 11.2  Push logic
-
-```
-1. Query Dexie: all records where synced === 0.
-2. POST /api/sync/push with { players, matches, events }.
-   (Includes soft-deleted events so the server learns about undos.)
-3. On 200: mark each accepted id as synced (synced = 1) in Dexie.
-4. On error: retry with exponential backoff (2s, 4s, 8s, … up to 60s).
-5. Timeout: 60 seconds per request (Render cold-start tolerance).
-6. Never block the scoring UI while syncing.
-```
-
-### 11.3  Status indicator
-
-Small pill in the app header:
-
-| State | Display |
-|---|---|
-| All synced | 🟢 "Synced" |
-| N records pending | 🟡 "3 pending" |
-| Offline / error | 🔴 "Offline" |
+Version 2 removes obsolete synchronization indexes and metadata while retaining
+all player, match, and event IDs. Reset clears only this device after confirmation.
+Clearing browser site data removes the records; CSV is a report, not a restorable backup.
 
 ---
 
@@ -717,6 +600,25 @@ needed.
 
 ---
 
+### 12.4 PDF exports
+
+Match summaries and player profiles provide an **Export PDF** button alongside
+CSV. Reports are generated locally using bundled jsPDF and AutoTable code; the
+PWA precaches the PDF chunks for offline use after the updated app is installed.
+
+- A4 portrait (210 x 297 mm), with 14 mm side margins.
+- Match reports include a summary, both innings, batting/bowling tables, extras,
+  and fall of wickets. Player reports include career totals and match history.
+- Text wraps within fixed column widths. Tables paginate automatically and repeat
+  section and column headings. Ordinary rows stay together across page breaks.
+- Running document headers and page numbers occupy reserved space outside tables.
+- Export buttons prevent repeated clicks while generating and report failures.
+
+Validation: automated PDF tests cover A4 sizing, multi-page reports, long names,
+empty statistics, filenames, and scorecard content. Rendered match, career,
+empty-state, and unbroken-name samples were visually inspected with Poppler;
+PDF text bounds and page numbering were checked with pdfplumber.
+
 ## 13  PWA Setup
 
 | Requirement | Implementation |
@@ -732,9 +634,9 @@ needed.
 
 | Excluded | Why |
 |---|---|
-| Auth / PIN / admin panel | Later phase — `requireAdmin` placeholder is in place |
+| Auth / PIN / admin panel | Not required for local storage |
 | Viewer / dashboard pages | Later phase |
-| Pull sync (server → client) | One-way push only |
+| Remote database and synchronization | Device-only storage |
 | DLS, wagon wheel, partnerships, commentary | Professional features, out of scope |
 | Joker mode | Replaced entirely by last-man rule |
 | Super over / tiebreaker | Not needed for casual |
@@ -762,8 +664,8 @@ needed.
 | 13 | **End of innings transition** | Auto-triggered → summary overlay → scorer taps "Start 2nd Innings" → picks openers + bowler → scoring resumes. No manual "End Innings" button (but an "Abandon Match" option exists in the menu). |
 | 14 | **Ball-in-over numbering** | Each legal ball increments `ballInOver` (1 through 6). Illegals don't increment it. The sequence counter always increments. `computeInningsState` derives `currentOver` and `ballInOver` from the legal ball count. |
 | 15 | **Free hit on a wide** | If a free-hit delivery is a wide, the penalty (per rules) is applied, the ball is re-bowled, and the **next delivery is still a free hit**. |
-| 16 | **Undo never hard-deletes** | Undo sets `isDeleted = 1` and `synced = 0`. The record stays in Dexie and syncs to the server as a normal upsert. The engine ignores `isDeleted = 1` events. |
-| 17 | **Dexie flag encoding** | All indexed boolean-like fields (`synced`, `isGuest`, `isDeleted`) are stored as `0` / `1` (Number) in IndexedDB. Dexie does not reliably index booleans. The Mongoose server models use native `Boolean`; the sync layer converts. |
+| 16 | **Undo never hard-deletes** | Undo sets `isDeleted = 1`; the record remains in IndexedDB and is excluded from replay. |
+| 17 | **Dexie flag encoding** | `isGuest` and `isDeleted` use numeric flags. Legacy boolean deletion flags are also handled when reading. |
 
 ---
 
@@ -777,8 +679,6 @@ approval** after each.
 | ✅ **1 — SPEC.md** | This document | `SPEC.md` |
 | **2 — Scoring engine + tests** | `engine.js` + passing `engine.test.js`, runnable with `npm test`. No UI. | `client/src/engine/*` |
 | **3 — Full offline app** | Player pool + match setup + scoring screen + Dexie storage. Fully functional in airplane mode. | `client/` |
-| **4 — Server + MongoDB** | Express + Mongoose + `POST /api/sync/push` tested against a real Atlas cluster. | `server/` |
-| **5 — Client sync** | Sync logic + status indicator. Push works end-to-end. | `client/src/sync/` |
 | **6 — Polish** | CSV export + PWA install polish (manifest, icons, service worker). | Throughout |
 
 ---
@@ -834,7 +734,7 @@ The following test cases will be implemented in `client/src/engine/engine.test.j
 
 ### Undo (soft-delete)
 - Undo sets `isDeleted = 1` on the last active event, state re-derived correctly
-- Undo a **synced** event: `isDeleted = 1` + `synced = 0`, record stays in DB
+- Undo preserves the event and sets `isDeleted = 1`.
 - Undo across last-man boundary: **non-striker restored, rotation resumes**
 - Undo a wicket: batsman un-dismissed, stats reverted, **no confirmation dialog** (toast only)
 - Undo a swap event: swap is reversed, striker/non-striker restored

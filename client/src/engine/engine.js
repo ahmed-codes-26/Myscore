@@ -25,6 +25,7 @@ import {
  * @returns {Object} Full innings state
  */
 export function computeInningsState(rawRules, events = [], teamPlayerIds = [], bowlingPlayerIds = [], options = {}) {
+  options = options || {};
   const rules = mergeRules(rawRules);
   const { playersPerSide, oversPerInnings, lastManBatsAlone } = rules;
   const maxLegalBalls = oversPerInnings * 6;
@@ -107,6 +108,17 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
     if (inningsStatus !== INNINGS_STATUS.LIVE) {
       // Innings already terminated (target chased / all out / overs complete)
       break;
+    }
+
+    // Recorded identities survive missing opener metadata in older matches.
+    const recordedStrikerId = event.batsmanId || event.strikerId;
+    if (recordedStrikerId && batsmanStats.has(recordedStrikerId)) {
+      strikerId = recordedStrikerId;
+      if (event.nonStrikerId && batsmanStats.has(event.nonStrikerId)) {
+        nonStrikerId = event.nonStrikerId;
+      } else if (isLastManMode) {
+        nonStrikerId = null;
+      }
     }
 
     if (event.type === EVENT_TYPES.SWAP) {
@@ -438,7 +450,7 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
 
 /**
  * Soft-deletes the last active event (for undo).
- * Sets isDeleted = 1 and synced = 0.
+ * Sets isDeleted = 1.
  *
  * @param {Array<Object>} events - Array of events
  * @returns {Object|null} The soft-deleted event, or null if none found
@@ -450,7 +462,6 @@ export function undoLastEvent(events) {
     const ev = events[i];
     if (ev && ev.isDeleted !== 1 && ev.isDeleted !== true) {
       ev.isDeleted = 1;
-      ev.synced = 0;
       return ev;
     }
   }
@@ -482,7 +493,6 @@ export function createDeliveryEvent({
     sequence,
     type: EVENT_TYPES.DELIVERY,
     isDeleted: 0,
-    synced: 0,
     batsmanId,
     nonStrikerId,
     bowlerId,
@@ -513,7 +523,6 @@ export function createSwapEvent({
     sequence,
     type: EVENT_TYPES.SWAP,
     isDeleted: 0,
-    synced: 0,
     batsmanId,
     nonStrikerId,
     timestamp: new Date().toISOString()
@@ -538,7 +547,6 @@ export function createDeclareEvent({
     sequence,
     type: EVENT_TYPES.DECLARE,
     isDeleted: 0,
-    synced: 0,
     replacedBatsmanId,
     incomingBatsmanId,
     isStriker: Boolean(isStriker),
@@ -558,6 +566,7 @@ function handleOverEnd(bowler) {
 }
 
 function mergeRules(raw = {}) {
+  raw = raw || {};
   return {
     ...DEFAULT_RULES,
     ...raw,

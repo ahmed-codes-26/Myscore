@@ -628,7 +628,6 @@ describe('Undo (Soft-Delete) Mechanics', () => {
     assert.ok(undone);
     assert.equal(undone.sequence, 2);
     assert.equal(undone.isDeleted, 1);
-    assert.equal(undone.synced, 0);
 
     // Recompute state with updated events
     state = computeInningsState(rules, events, TEAM_P, BOWL_P);
@@ -636,17 +635,15 @@ describe('Undo (Soft-Delete) Mechanics', () => {
     assert.equal(state.legalBalls, 1);
   });
 
-  it('undo a synced event: isDeleted = 1 + synced = 0, record stays in array', () => {
+  it('undo keeps the original event in the array', () => {
     const rules = { ...DEFAULT_RULES, playersPerSide: 4, oversPerInnings: 2 };
     const ev1 = createDeliveryEvent({ matchId: MATCH_ID, sequence: 1, runsOffBat: 1 });
-    ev1.synced = 1; // Simulated previously synced ball
 
     const events = [ev1];
     undoLastEvent(events);
 
     assert.equal(events.length, 1); // Record was NOT hard-deleted
     assert.equal(ev1.isDeleted, 1);
-    assert.equal(ev1.synced, 0); // Marked unsynced for next sync push
 
     const state = computeInningsState(rules, events, TEAM_P, BOWL_P);
     assert.equal(state.runs, 0);

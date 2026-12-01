@@ -27,7 +27,7 @@ export default function Toast({ message, type = 'info', onClose }) {
     <div className="fixed top-5 right-5 z-50 pointer-events-none">
       <div
         ref={toastRef}
-        className={`px-4 py-2.5 rounded-xl border shadow-xl flex items-center gap-2.5 text-xs font-bold pointer-events-auto ${
+        className={`px-4 py-2.5 rounded-md border shadow-xl flex items-center gap-2.5 text-xs font-bold pointer-events-auto ${
           bgColors[type] || bgColors.info
         }`}
       >

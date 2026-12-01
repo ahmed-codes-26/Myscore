@@ -64,7 +64,7 @@ export default function CustomSelect({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full bg-white border-2 rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-between gap-2 transition shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1 ${
+        className={`w-full bg-white border-2 rounded-md px-3 py-2 text-xs font-bold flex items-center justify-between gap-2 transition shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1 ${
           isOpen
             ? 'border-red-500 ring-2 ring-red-100 text-slate-900'
             : 'border-slate-300 text-slate-800 hover:border-slate-400'
@@ -96,7 +96,7 @@ export default function CustomSelect({
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute z-50 left-0 right-0 mt-1 bg-white border-2 border-slate-200 rounded-xl shadow-xl overflow-hidden max-h-56 overflow-y-auto animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute z-50 left-0 right-0 mt-1 bg-white border-2 border-slate-200 rounded-lg shadow-xl overflow-hidden max-h-56 overflow-y-auto animate-in fade-in zoom-in-95 duration-100">
           {normalizedOptions.length === 0 ? (
             <div className="px-3 py-2 text-xs text-slate-400 text-center">
               No options available
@@ -110,7 +110,7 @@ export default function CustomSelect({
                     key={String(opt.value)}
                     type="button"
                     onClick={() => handleSelect(opt.value)}
-                    className={`w-full text-left px-2.5 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition ${
+                    className={`w-full text-left px-2.5 py-2 rounded-md text-xs font-semibold flex items-center justify-between transition ${
                       isSelected
                         ? 'bg-red-50 text-red-600 font-bold'
                         : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'

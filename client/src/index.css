@@ -22,7 +22,6 @@
   }
 }
 
-/* R-31: Rectangular theme scrollbar intentionally mirrors cricket pitch scorebook lines */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -36,12 +35,12 @@
 
 ::-webkit-scrollbar-track {
   background: #f1f5f9;
-  border-radius: 0px;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
   background: #94a3b8;
-  border-radius: 0px;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -66,5 +65,26 @@
 
 /* Touch helpers for rapid scoring */
 .touch-btn {
-  @apply active:scale-95 transition-all duration-75 select-none;
+  @apply active:opacity-80 transition-colors duration-150 select-none;
+}
+
+@keyframes page-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main > * { animation: page-appear 180ms ease-out; }
+  button, input, select, [role="button"] {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

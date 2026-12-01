@@ -32,9 +32,9 @@ function row(...cols) {
 /**
  * Exports complete match scorecard to CSV.
  */
-export function exportMatchScorecardCSV(match, inn1State, inn2State, players = []) {
+export function buildMatchScorecardCSV(match, inn1State, inn2State, players = []) {
   const getPlayerName = (id) => {
-    const p = players.find(x => x._id === id);
+    const p = [...players, ...(match.team1?.players || []), ...(match.team2?.players || [])].find(x => x._id === id);
     return p ? p.name : (id || 'Unknown');
   };
 
@@ -46,7 +46,7 @@ export function exportMatchScorecardCSV(match, inn1State, inn2State, players = [
   csv += row('Date', match.createdAt ? new Date(match.createdAt).toLocaleDateString() : 'N/A');
   csv += row('Status', match.status || 'N/A');
   csv += row('Result', match.result?.summary || 'In Progress');
-  csv += row('Rules', `Overs: ${match.rules?.oversTotal || 0}, Last-Man-Batting: ${match.rules?.lastManBatting ? 'Yes' : 'No'}, Max/Bowler: ${match.rules?.maxOversPerBowler || 0}`);
+  csv += row('Rules', `Overs: ${match.rules?.oversPerInnings || 0}, Last-Man-Batting: ${match.rules?.lastManBatsAlone ? 'Yes' : 'No'}`);
   csv += row('');
 
   const appendInnings = (innNumber, teamName, state) => {
@@ -58,26 +58,26 @@ export function exportMatchScorecardCSV(match, inn1State, inn2State, players = [
 
     // Batting Table
     csv += row('BATTING', 'Status', 'R', 'B', '4s', '6s', 'SR');
-    const batsmen = Object.values(state.batting || {});
+    const batsmen = Array.from(state.batsmanStats.values());
     for (const b of batsmen) {
       csv += row(
-        getPlayerName(b.playerId),
-        b.dismissal?.how || (b.isOut ? 'Out' : 'Not Out'),
+        getPlayerName(b.id),
+        b.dismissal?.type || (b.isDeclared ? 'Retired Not Out' : b.isOut ? 'Out' : 'Not Out'),
         b.runs,
         b.balls,
         b.fours,
         b.sixes,
-        b.strikeRate
+        b.balls > 0 ? ((b.runs / b.balls) * 100).toFixed(2) : '0.00'
       );
     }
     csv += row('');
 
     // Bowling Table
     csv += row('BOWLING', 'O', 'M', 'R', 'W', 'Econ', 'Wides', 'NoBalls');
-    const bowlers = Object.values(state.bowling || {});
+    const bowlers = Array.from(state.bowlerStats.values());
     for (const bo of bowlers) {
       csv += row(
-        getPlayerName(bo.playerId),
+        getPlayerName(bo.id),
         bo.oversText,
         bo.maidens,
         bo.runs,
@@ -93,7 +93,7 @@ export function exportMatchScorecardCSV(match, inn1State, inn2State, players = [
     if (state.fallOfWickets && state.fallOfWickets.length > 0) {
       csv += row('FALL OF WICKETS', 'Score', 'Over', 'Dismissed Player');
       state.fallOfWickets.forEach((fow, idx) => {
-        csv += row(`Wicket ${idx + 1}`, `${fow.runs}/${fow.wicketNumber}`, fow.over, getPlayerName(fow.playerId));
+        csv += row(`Wicket ${idx + 1}`, `${fow.runs}/${fow.wicketNum}`, fow.oversText, getPlayerName(fow.batsmanId));
       });
       csv += row('');
     }
@@ -109,14 +109,18 @@ export function exportMatchScorecardCSV(match, inn1State, inn2State, players = [
     appendInnings(2, inn2Name, inn2State);
   }
 
+  return csv;
+}
+
+export function exportMatchScorecardCSV(match, inn1State, inn2State, players = []) {
   const cleanName = `${match.team1?.name || 'T1'}_vs_${match.team2?.name || 'T2'}_Scorecard.csv`.replace(/\s+/g, '_');
-  downloadCSV(csv, cleanName);
+  downloadCSV(buildMatchScorecardCSV(match, inn1State, inn2State, players), cleanName);
 }
 
 /**
  * Exports complete player career stats and match log to CSV.
  */
-export function exportPlayerStatsCSV(player, stats) {
+export function buildPlayerStatsCSV(player, stats) {
   if (!player || !stats) return;
 
   const { batting = {}, bowling = {}, matchLogs = [] } = stats;
@@ -161,7 +165,7 @@ export function exportPlayerStatsCSV(player, stats) {
     const batRuns = m.batting?.batted ? `${m.batting.runs} (${m.batting.balls})` : 'DNB';
     const fours = m.batting?.batted ? m.batting.fours : '-';
     const sixes = m.batting?.batted ? m.batting.sixes : '-';
-    const sr = m.batting?.batted ? m.batting.strikeRate : '-';
+    const sr = m.batting?.batted ? (m.batting.balls > 0 ? ((m.batting.runs / m.batting.balls) * 100).toFixed(2) : '0.00') : '-';
 
     const bowlFig = m.bowling?.bowled
       ? `${m.bowling.oversText}-${m.bowling.maidens}-${m.bowling.runs}-${m.bowling.wickets}`
@@ -181,6 +185,11 @@ export function exportPlayerStatsCSV(player, stats) {
     );
   }
 
+  return csv;
+}
+
+export function exportPlayerStatsCSV(player, stats) {
+  if (!player || !stats) return;
   const cleanName = `${player.name}_Career_Stats.csv`.replace(/\s+/g, '_');
-  downloadCSV(csv, cleanName);
+  downloadCSV(buildPlayerStatsCSV(player, stats), cleanName);
 }
