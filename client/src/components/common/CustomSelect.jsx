@@ -67,7 +67,7 @@ export default function CustomSelect({
         className={`w-full bg-white border rounded-md px-3 py-2 text-xs font-bold flex items-center justify-between gap-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-1 ${
           isOpen
             ? 'border-accent-500 ring-2 ring-accent-100 text-slate-900'
-            : 'border-slate-400 text-slate-800 hover:border-slate-400'
+            : 'border-slate-300 text-slate-800 hover:border-slate-400'
         } ${disabled ? 'opacity-40 cursor-not-allowed bg-slate-50' : 'cursor-pointer'} ${buttonClassName}`}
       >
         <span className="truncate">
@@ -96,7 +96,7 @@ export default function CustomSelect({
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute z-50 left-0 right-0 mt-1 bg-white border border-black rounded-2xl overflow-hidden max-h-56 overflow-y-auto animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute z-50 left-0 right-0 mt-1 bg-white border border-slate-400 rounded-2xl overflow-hidden max-h-56 overflow-y-auto panel-enter">
           {normalizedOptions.length === 0 ? (
             <div className="px-3 py-2 text-xs text-slate-400 text-center">
               No options available

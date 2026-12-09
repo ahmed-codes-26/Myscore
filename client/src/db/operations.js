@@ -2,7 +2,7 @@ import { db } from './db.js';
 import { generateUUID, levenshteinDistance } from '../utils/helpers.js';
 import { computeInningsState } from '../engine/engine.js';
 
-const rosterIds = team => Array.isArray(team?.playerIds) ? team.playerIds : (team?.players || []).map(p => p._id);
+export const rosterIds = team => Array.isArray(team?.playerIds) ? team.playerIds : (team?.players || []).map(p => p._id);
 
 // --- Player Operations ---
 

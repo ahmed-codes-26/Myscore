@@ -82,6 +82,25 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  .overflow-y-auto,
+  .overflow-x-auto {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .overflow-y-auto,
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .overflow-y-auto {
+    overscroll-behavior-y: contain;
+  }
+}
+
 /* Hidden scrollbar utility (keeps scrolling behavior without visible bar) */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -92,23 +111,54 @@
   scrollbar-width: none;
 }
 
-/* Touch helpers for rapid scoring */
 .touch-btn {
-  @apply active:opacity-80 transition-colors duration-150 select-none;
+  @apply active:opacity-90 select-none;
 }
 
-@keyframes page-appear {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
 @media (prefers-reduced-motion: no-preference) {
-  main > * { animation: page-appear 180ms ease-out; }
+  @keyframes surface-enter {
+    from { opacity: 0; }
+  }
+
+  @keyframes panel-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  .app-header,
+  .app-navigation,
+  main > :not(.scoring-screen),
+  .scoring-content {
+    animation: surface-enter 200ms ease-out;
+  }
+
+  .modal-backdrop,
+  .dialog-enter[open]::backdrop {
+    animation: surface-enter 160ms ease-out;
+  }
+
+  .panel-enter,
+  .dialog-enter[open] {
+    animation: panel-enter 180ms ease-out;
+  }
+
   button, input, select, [role="button"] {
-    transition-property: color, background-color, border-color, box-shadow, opacity;
-    transition-duration: 150ms;
-    transition-timing-function: ease-out;
+    transition: color 150ms ease-out, background-color 150ms ease-out,
+      border-color 150ms ease-out, opacity 150ms ease-out;
+  }
+
+  .touch-btn {
+    transition: opacity 110ms ease-out, background-color 110ms ease-out,
+      transform 110ms ease-out;
+  }
+
+  .touch-btn:active {
+    transform: scale(0.98);
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

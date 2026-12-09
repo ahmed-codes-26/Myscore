@@ -54,13 +54,13 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
 
   // GSAP animation on step change
   useEffect(() => {
-    if (stepContentRef.current) {
-      gsap.fromTo(
-        stepContentRef.current,
-        { opacity: 0, y: 4 },
-        { opacity: 1, y: 0, duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.2, ease: 'power2.out' }
-      );
-    }
+    if (!stepContentRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const stepMotion = gsap.fromTo(
+      stepContentRef.current,
+      { opacity: 0.6, y: 3 },
+      { opacity: 1, y: 0, duration: 0.16, ease: 'power2.out', clearProps: 'opacity,transform' }
+    );
+    return () => stepMotion.revert();
   }, [currentStep]);
 
   const handleTogglePlayerSelection = (teamKey, playerId) => {
@@ -234,35 +234,20 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
 
   return (
     <div className="md:max-w-md lg:max-w-4xl mx-auto pt-1 space-y-3 font-sans text-slate-900 pb-20">
-      {/* Thin Rectangular Step Indicator Lines */}
-      <div className="flex gap-2 px-1">
-        {steps.map((stepNum, index) => {
-          const isActive = currentStep === stepNum;
-          const isCompleted = stepIndex > index;
-          const isClickable = isCompleted || isActive;
-
-          return (
-            <button
-              key={stepNum}
-              type="button"
-              disabled={!isClickable}
-              onClick={() => setCurrentStep(stepNum)}
-              aria-label={`Step ${index + 1} of ${steps.length}`}
-              aria-current={isActive ? 'step' : undefined}
-              className={`h-2 flex-1 rounded-md transition-all duration-200 ${
-                isActive
-                  ? 'bg-accent-600 ring-2 ring-accent-200'
-                  : isCompleted
-                  ? 'bg-accent-400 hover:bg-accent-500 cursor-pointer'
-                  : 'bg-slate-200 cursor-not-allowed'
-              }`}
-            />
-          );
-        })}
+      <div className="px-3 pb-1">
+        <p className="flex min-h-11 items-center text-sm font-semibold text-slate-700">
+          Step {stepIndex + 1} of {steps.length}
+        </p>
+        <div role="progressbar" aria-label="Match setup progress" aria-valuemin={0}
+          aria-valuemax={steps.length} aria-valuenow={stepIndex + 1}
+          className="h-1 overflow-hidden rounded-full bg-slate-200">
+          <div className="h-full rounded-full bg-accent-600 motion-safe:transition-[width] motion-safe:duration-200"
+            style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }} />
+        </div>
       </div>
 
       {/* Main Step Card */}
-      <div className="border-y border-black bg-white px-3 py-3 space-y-5">
+      <div className="border-y border-slate-700 bg-white px-3 py-3 space-y-5">
         <div ref={stepContentRef} className="space-y-5 min-h-[300px] flex flex-col justify-between">
           <div>
             {/* STEP 1: TEAM NAMES */}
@@ -278,7 +263,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                       value={team1Name}
                       onChange={(e) => setTeam1Name(e.target.value)}
                       placeholder="e.g. Gladiators"
-                      className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-3 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-accent-500 transition"
+                      className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-3 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-accent-500 transition"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -288,7 +273,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                       value={team2Name}
                       onChange={(e) => setTeam2Name(e.target.value)}
                       placeholder="e.g. Warriors"
-                      className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-3 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-accent-500 transition"
+                      className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-3 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-accent-500 transition"
                     />
                   </div>
                 </div>
@@ -301,7 +286,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Overs & Toss</h2>
 
                 {/* Overs Slider & Stepper */}
-                <div className="bg-slate-50 border border-black rounded-2xl p-4 space-y-3">
+                <div className="bg-slate-50 border border-slate-700 rounded-2xl p-4 space-y-3">
                   <div className="flex justify-between items-center">
                     <label className="text-xs font-bold text-slate-700">Overs per Innings</label>
                     <span className="text-sm font-black font-mono text-accent-600 bg-accent-100 px-3 py-0.5 rounded-md border border-accent-200">
@@ -313,7 +298,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                     <button
                       type="button"
                       onClick={() => setOversPerInnings(prev => Math.max(1, prev - 1))}
-                      className="w-10 h-10 rounded-md bg-white hover:bg-slate-100 active:opacity-90 text-slate-800 font-black text-lg flex items-center justify-center transition border border-slate-400 shrink-0"
+                      className="w-10 h-10 rounded-md bg-white hover:bg-slate-100 active:opacity-90 text-slate-800 font-black text-lg flex items-center justify-center transition border border-slate-300 shrink-0"
                     >
                       −
                     </button>
@@ -329,7 +314,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                     <button
                       type="button"
                       onClick={() => setOversPerInnings(prev => Math.min(20, prev + 1))}
-                      className="w-10 h-10 rounded-md bg-white hover:bg-slate-100 active:opacity-90 text-slate-800 font-black text-lg flex items-center justify-center transition border border-slate-400 shrink-0"
+                      className="w-10 h-10 rounded-md bg-white hover:bg-slate-100 active:opacity-90 text-slate-800 font-black text-lg flex items-center justify-center transition border border-slate-300 shrink-0"
                     >
                       +
                     </button>
@@ -346,7 +331,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                       className={`py-3 px-3 text-xs sm:text-sm font-bold rounded-md border-2 text-center transition truncate ${
                         battingFirstTeamKey === 'team1'
                           ? 'bg-accent-600 text-white border-accent-600'
-                          : 'bg-white text-slate-700 border-slate-400 hover:border-slate-500'
+                          : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'
                       }`}
                     >
                       {team1Name}
@@ -357,7 +342,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                       className={`py-3 px-3 text-xs sm:text-sm font-bold rounded-md border-2 text-center transition truncate ${
                         battingFirstTeamKey === 'team2'
                           ? 'bg-accent-600 text-white border-accent-600'
-                          : 'bg-white text-slate-700 border-slate-400 hover:border-slate-500'
+                          : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'
                       }`}
                     >
                       {team2Name}
@@ -380,7 +365,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                 </div>
 
                 {/* Quick Add Guest for Team 1 (Zero overflow) */}
-                <div className="bg-slate-50 border border-black rounded-2xl p-2.5 sm:p-3 flex items-center gap-2">
+                <div className="bg-slate-50 border border-slate-700 rounded-2xl p-2.5 sm:p-3 flex items-center gap-2">
                   <input
                     type="text"
                     placeholder="Guest name..."
@@ -392,7 +377,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                         handleQuickAddGuest('team1');
                       }
                     }}
-                    className="min-w-0 flex-1 bg-white border border-slate-400 rounded-2xl px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-accent-500"
+                    className="min-w-0 flex-1 bg-white border border-slate-300 rounded-2xl px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-accent-500"
                   />
                   <button
                     type="button"
@@ -404,7 +389,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                 </div>
 
                 {/* Player List for Team 1 */}
-                <div className="-mx-3 border-y border-black py-2 max-h-80 overflow-y-auto no-scrollbar space-y-1.5">
+                <div className="-mx-3 border-y border-slate-700 py-2 max-h-80 overflow-y-auto no-scrollbar space-y-1.5">
                   {players.length === 0 ? (
                     <p className="text-xs text-slate-400 text-center py-8">No players in pool yet.</p>
                   ) : (
@@ -423,7 +408,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                               ? 'bg-accent-50 text-accent-700 border-accent-500'
                               : isTakenOther && !canMovePlayers
                               ? 'opacity-30 cursor-not-allowed text-slate-400 border-transparent bg-slate-100'
-                              : 'text-slate-800 bg-white border-slate-400 hover:border-slate-500'
+                              : 'text-slate-800 bg-white border-slate-300 hover:border-slate-400'
                           }`}
                         >
                           <span className="truncate">{p.name} {p.isGuest ? '(Guest)' : ''}</span>
@@ -461,7 +446,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                 </div>
 
                 {/* Quick Add Guest for Team 2 (Zero overflow) */}
-                <div className="bg-slate-50 border border-black rounded-2xl p-2.5 sm:p-3 flex items-center gap-2">
+                <div className="bg-slate-50 border border-slate-700 rounded-2xl p-2.5 sm:p-3 flex items-center gap-2">
                   <input
                     type="text"
                     placeholder="Guest name..."
@@ -473,7 +458,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                         handleQuickAddGuest('team2');
                       }
                     }}
-                    className="min-w-0 flex-1 bg-white border border-slate-400 rounded-2xl px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-accent-500"
+                    className="min-w-0 flex-1 bg-white border border-slate-300 rounded-2xl px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-accent-500"
                   />
                   <button
                     type="button"
@@ -485,7 +470,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                 </div>
 
                 {/* Player List for Team 2 */}
-                <div className="-mx-3 border-y border-black py-2 max-h-80 overflow-y-auto no-scrollbar space-y-1.5">
+                <div className="-mx-3 border-y border-slate-700 py-2 max-h-80 overflow-y-auto no-scrollbar space-y-1.5">
                   {players.length === 0 ? (
                     <p className="text-xs text-slate-400 text-center py-8">No players in pool yet.</p>
                   ) : (
@@ -504,7 +489,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                               ? 'bg-accent-50 text-accent-700 border-accent-500'
                               : isTakenOther && !canMovePlayers
                               ? 'opacity-30 cursor-not-allowed text-slate-400 border-transparent bg-slate-100'
-                              : 'text-slate-800 bg-white border-slate-400 hover:border-slate-500'
+                              : 'text-slate-800 bg-white border-slate-300 hover:border-slate-400'
                           }`}
                         >
                           <span className="truncate">{p.name} {p.isGuest ? '(Guest)' : ''}</span>
@@ -585,7 +570,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
           </div>
 
           {/* Navigation Buttons (Back & Next / Start) */}
-          <div className="flex items-center justify-between gap-3 pt-5 border-t-2 border-slate-100 mt-4">
+          <div className="flex items-center justify-between gap-3 pt-5 border-t-2 border-slate-200 mt-4">
             {stepIndex > 0 ? (
               <BackButton onClick={handlePrevStep}>Back</BackButton>
             ) : (
@@ -596,9 +581,12 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
               <button
                 type="button"
                 onClick={handleNextStep}
-                className="min-h-11 px-5 sm:px-7 py-2.5 bg-accent-600 hover:bg-accent-700 active:opacity-90 text-white font-black text-xs sm:text-sm rounded-md transition"
+                className="inline-flex min-h-11 items-center gap-0.5 px-5 sm:px-7 py-2.5 bg-accent-600 hover:bg-accent-700 active:opacity-90 text-white font-black text-xs sm:text-sm rounded-md transition"
               >
-                Next →
+                Next
+                <svg aria-hidden="true" className="size-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m10 6 6 6-6 6" />
+                </svg>
               </button>
             ) : (
               <button

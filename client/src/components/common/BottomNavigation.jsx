@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function BottomNavigation({ activeTab, onNavigate }) {
   return (
-    <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-black bg-white" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+    <nav aria-label="Main navigation" className="app-navigation fixed inset-x-0 bottom-0 z-40 border-t border-slate-700 bg-white" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
       <div className="mx-auto grid max-w-lg grid-cols-2">
         {[['matches', 'Home', 'M3 10l9-7 9 7v10H3V10zm6 10v-7h6v7'], ['players', 'Players', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m14-14a4 4 0 1 1-8 0 4 4 0 0 1 8 0m6 14v-2a4 4 0 0 0-3-3.87']].map(([tab, label, path]) => {
           const selected = tab === 'players' ? activeTab === 'players' : activeTab !== 'players';

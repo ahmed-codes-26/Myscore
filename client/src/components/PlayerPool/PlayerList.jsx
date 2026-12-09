@@ -101,9 +101,9 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
   );
 
   return (
-    <div className="md:max-w-md lg:max-w-5xl mx-auto pt-1 space-y-4 font-sans text-slate-900 pb-20">
+    <div className="md:max-w-md lg:max-w-5xl mx-auto space-y-4 font-sans text-slate-900 pb-20">
       {/* Top Header Card */}
-      <div className="border-y border-black bg-white px-3 py-3 space-y-4">
+      <div className="border-b border-slate-700 bg-white px-3 py-3 md:border-t space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -127,13 +127,13 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
         </div>
 
         {/* Search */}
-        <div className="pt-2 border-t-2 border-slate-100">
+        <div className="pt-2 border-t-2 border-slate-200">
           <input
             type="text"
             placeholder="Search players by name or role..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 placeholder-slate-500 focus:outline-none focus:border-accent-500 transition"
+            className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 placeholder-slate-500 focus:outline-none focus:border-accent-500 transition"
           />
         </div>
       </div>
@@ -141,11 +141,11 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
       {/* Directory Content */}
       <div className="space-y-3">
         {loading ? (
-          <div className="border-y border-black bg-white px-3 py-8 text-center text-xs text-slate-500 font-bold">
+          <div className="border-y border-slate-700 bg-white px-3 py-8 text-center text-xs text-slate-500 font-bold">
             Loading player directory...
           </div>
         ) : filtered.length === 0 ? (
-          <div className="border-y border-black bg-white px-3 py-8 text-center space-y-2">
+          <div className="border-y border-slate-700 bg-white px-3 py-8 text-center space-y-2">
             <p className="text-xs font-bold text-slate-500">
               {players.length === 0 ? 'No players added yet.' : 'No matching players found.'}
             </p>
@@ -167,10 +167,10 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
                 <div
                   key={player._id}
                   onClick={() => handleSelectPlayer(player)}
-                  className="border-y border-black bg-white px-3 py-2 flex items-center justify-between transition hover:bg-slate-50 active:bg-slate-100 cursor-pointer group"
+                  className="border-y border-slate-700 bg-white px-3 py-2 flex items-center justify-between transition hover:bg-slate-50 active:bg-slate-100 cursor-pointer group"
                 >
                   <div className="flex items-center gap-3 min-w-0 pr-2">
-                    <div className="w-10 h-10 rounded-md bg-slate-100 border border-slate-400 text-slate-800 font-black flex items-center justify-center text-sm shrink-0">
+                    <div className="w-10 h-10 rounded-md bg-slate-100 border border-slate-300 text-slate-800 font-black flex items-center justify-center text-sm shrink-0">
                       {player.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -208,11 +208,11 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
             </div>
 
             {/* TABLET / DESKTOP VIEW: Clean Table without redundant View Stats column */}
-            <div className="hidden sm:block border-y border-black bg-white px-3 py-3">
+            <div className="hidden sm:block border-y border-slate-700 bg-white px-3 py-3">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b-2 border-black text-xs font-bold text-slate-400 uppercase">
+                    <tr className="border-b-2 border-slate-700 text-xs font-bold text-slate-400 uppercase">
                       <th className="py-3 pr-3">Player</th>
                       <th className="py-3 px-3">Role / Description</th>
                       <th className="py-3 pl-3 text-right"></th>
@@ -227,7 +227,7 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
                       >
                         <td className="py-3.5 pr-3">
                           <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-md bg-slate-100 border border-slate-400 group-hover:border-accent-300 text-slate-800 font-black flex items-center justify-center text-xs shrink-0 transition">
+                            <div className="w-9 h-9 rounded-md bg-slate-100 border border-slate-300 group-hover:border-accent-300 text-slate-800 font-black flex items-center justify-center text-xs shrink-0 transition">
                               {player.name.charAt(0).toUpperCase()}
                             </div>
                             <span className="font-bold text-slate-900 group-hover:text-accent-600 transition">

@@ -94,6 +94,7 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
 
   const fallOfWickets = [];
   const thisOverBalls = [];
+  const deliveryFreeHits = options.validateFromSequence !== undefined ? new Map() : null;
   let isNewOverStarting = false;
   let inningsStatus = INNINGS_STATUS.LIVE;
 
@@ -101,13 +102,27 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
   for (let i = 0; i < activeEvents.length; i++) {
     const event = activeEvents[i];
 
+    const validatingCorrection = options.validateFromSequence !== undefined
+      && event.sequence >= options.validateFromSequence;
+
     if (inningsStatus !== INNINGS_STATUS.LIVE) {
+      if (options.validateFromSequence !== undefined) {
+        throw new Error('This correction would end the innings before a later recorded event.');
+      }
       // Innings already terminated (target chased / all out / overs complete)
       break;
     }
 
     // Recorded identities survive missing opener metadata in older matches.
     const recordedStrikerId = event.batsmanId || event.strikerId;
+    if (validatingCorrection && event.sequence > options.validateFromSequence && recordedStrikerId) {
+      const atCrease = [strikerId, nonStrikerId].filter(Boolean);
+      if (!atCrease.includes(recordedStrikerId)
+        || (event.nonStrikerId && (event.nonStrikerId === recordedStrikerId || !atCrease.includes(event.nonStrikerId)))
+        || (isLastManMode && event.nonStrikerId)) {
+        throw new Error('This correction changes which batters were available for a later delivery.');
+      }
+    }
     if (recordedStrikerId && batsmanStats.has(recordedStrikerId)) {
       strikerId = recordedStrikerId;
       if (event.nonStrikerId && batsmanStats.has(event.nonStrikerId)) {
@@ -136,6 +151,12 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
       // Batsman declared/retired not-out and replaced
       const replacedId = event.replacedBatsmanId;
       const incomingId = event.incomingBatsmanId;
+
+      if (validatingCorrection && (replacedId !== (event.isStriker ? strikerId : nonStrikerId)
+        || !batsmanStats.has(incomingId) || batsmanStats.get(incomingId).isOut
+        || incomingId === strikerId || incomingId === nonStrikerId)) {
+        throw new Error('This correction conflicts with a later batter replacement.');
+      }
 
       const replaced = batsmanStats.get(replacedId);
       if (replaced) {
@@ -166,6 +187,7 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
     const extraType = event.extraType || EXTRA_TYPES.NONE;
     const extraRuns = Number(event.extraRuns) || 0;
     const isWicket = Boolean(event.wicket);
+    deliveryFreeHits?.set(event._id, isFreeHitNext);
 
     // Validate extras configuration
     if (extraType === EXTRA_TYPES.BYE && !rules.byesEnabled) {
@@ -265,7 +287,7 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
 
     // Ball chip description
     const chip = formatBallChip(runsOffBat, extraType, extraRuns, isWicket);
-    thisOverBalls.push(chip);
+    thisOverBalls.push({ ...chip, eventId: event._id });
 
     // Process Wicket
     let wicketFell = false;
@@ -273,6 +295,20 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
       wicketFell = true;
       wickets += 1;
       const outPlayerId = event.wicket.playerOutId || strikerId;
+      if (validatingCorrection) {
+        if ((outPlayerId !== strikerId && outPlayerId !== nonStrikerId)
+          || (event.wicket.type !== WICKET_TYPES.RUN_OUT && outPlayerId !== strikerId)
+          || (extraType !== EXTRA_TYPES.NONE && event.wicket.type !== WICKET_TYPES.RUN_OUT)
+          || batsmanStats.get(outPlayerId)?.isOut) {
+          throw new Error('This dismissal is incompatible with the recorded delivery.');
+        }
+        const needsReplacement = wickets < wicketLimit - (lastManBatsAlone ? 1 : 0);
+        if (needsReplacement && (!batsmanStats.has(event.nextBatsmanId)
+          || event.nextBatsmanId === strikerId || event.nextBatsmanId === nonStrikerId
+          || batsmanStats.get(event.nextBatsmanId).isOut)) {
+          throw new Error('Choose an available batter to come in after the wicket.');
+        }
+      }
       const outBatsman = batsmanStats.get(outPlayerId);
 
       if (outBatsman) {
@@ -434,6 +470,7 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
     extras,
     thisOverBalls: [...thisOverBalls],
     fallOfWickets,
+    ...(deliveryFreeHits && { deliveryFreeHits }),
 
     inningsStatus,
 
@@ -578,7 +615,7 @@ export function formatOvers(balls) {
   return `${o}.${b}`;
 }
 
-function formatBallChip(runsOffBat, extraType, extraRuns, isWicket) {
+export function formatBallChip(runsOffBat, extraType, extraRuns, isWicket) {
   if (isWicket) {
     return { text: runsOffBat > 0 ? `W+${runsOffBat}` : 'W', chipClass: 'wicket' };
   }

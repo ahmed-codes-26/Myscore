@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import gsap from 'gsap';
 import { addPlayer, checkPlayerNameConflict } from '../../db/operations.js';
 
 export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToast }) {
@@ -10,8 +9,6 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
   const [similarWarning, setSimilarWarning] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const modalRef = useRef(null);
-
   useEffect(() => {
     if (isOpen) {
       setName('');
@@ -20,13 +17,6 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
       setSimilarWarning(null);
       setSubmitting(false);
 
-      if (modalRef.current) {
-        gsap.fromTo(
-          modalRef.current,
-          { scale: 0.94, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.22, ease: 'power2.out' }
-        );
-      }
     }
 
     const handleKeyDown = (e) => {
@@ -82,13 +72,12 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[9999] w-screen h-screen min-h-screen min-w-full bg-black/60 flex items-center justify-center p-1 sm:p-2 overflow-y-auto"
+      className="modal-backdrop fixed inset-0 z-[9999] w-screen h-screen min-h-screen min-w-full bg-black/60 flex items-center justify-center p-1 sm:p-2 overflow-y-auto"
     >
       <div
-        ref={modalRef}
-        className="my-auto bg-white border border-black rounded-2xl w-full max-w-md p-5 sm:p-3 space-y-4"
+        className="panel-enter my-auto bg-white border border-slate-400 rounded-2xl w-full max-w-md p-5 sm:p-3 space-y-4"
       >
-        <div className="flex justify-between items-center pb-2 border-b-2 border-slate-100">
+        <div className="flex justify-between items-center pb-2 border-b-2 border-slate-200">
           <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
             Add New Player
           </h3>
@@ -125,7 +114,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
               placeholder="e.g. Ahmed Ali"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-accent-500 transition"
+              className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-accent-500 transition"
             />
           </div>
 
@@ -139,18 +128,18 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
               placeholder="e.g. Right-arm Fast, All-rounder"
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-accent-500 transition"
+              className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-accent-500 transition"
             />
           </div>
 
           {/* Guest Checkbox */}
-          <div className="pt-2 border-t border-slate-100">
+          <div className="pt-2 border-t border-slate-200">
             <label className="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={isGuest}
                 onChange={(e) => setIsGuest(e.target.checked)}
-                className="w-4 h-4 rounded-md border border-slate-400 text-accent-600 focus:ring-0 accent-accent-600"
+                className="w-4 h-4 rounded-md border border-slate-300 text-accent-600 focus:ring-0 accent-accent-600"
               />
               <span>Mark as Guest (Excluded from career statistics)</span>
             </label>
@@ -164,7 +153,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
                 <button
                   type="button"
                   onClick={() => setSimilarWarning(null)}
-                  className="px-3 py-1 bg-white border border-slate-400 text-slate-700 font-bold rounded-md"
+                  className="px-3 py-1 bg-white border border-slate-300 text-slate-700 font-bold rounded-md"
                 >
                   Cancel
                 </button>
@@ -180,7 +169,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
           )}
 
           {/* Actions */}
-          <div className="flex gap-2 justify-end pt-3 border-t-2 border-slate-100">
+          <div className="flex gap-2 justify-end pt-3 border-t-2 border-slate-200">
             <button
               type="button"
               onClick={onClose}

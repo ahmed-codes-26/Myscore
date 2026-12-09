@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import gsap from 'gsap';
 import {
   computeInningsState,
   createDeliveryEvent,
@@ -11,7 +10,8 @@ import {
   addEvent,
   softDeleteLastEvent,
   updateMatch,
-  getAllPlayers
+  getAllPlayers,
+  rosterIds
 } from '../../db/operations.js';
 import {
   WICKET_TYPES,
@@ -20,6 +20,8 @@ import {
   INNINGS_STATUS
 } from '../../engine/constants.js';
 import { triggerHaptic } from '../../utils/helpers.js';
+import DeliveryEditor from './DeliveryEditor.jsx';
+import { isDelivery } from '../../db/deliveryCorrections.js';
 import CustomSelect from '../common/CustomSelect.jsx';
 
 export default function ScoringScreen({
@@ -37,20 +39,13 @@ export default function ScoringScreen({
   const [dbPlayers, setDbPlayers] = useState([]);
 
   // Modals
+  const [deliveryEditor, setDeliveryEditor] = useState(null);
   const [showWicketModal, setShowWicketModal] = useState(false);
   const [showBowlerModal, setShowBowlerModal] = useState(false);
   const [showDeclareModal, setShowDeclareModal] = useState(false);
   const [showNoBallModal, setShowNoBallModal] = useState(false);
   const [showInningsBreakModal, setShowInningsBreakModal] = useState(false);
   const [showSecondInningsOpenersModal, setShowSecondInningsOpenersModal] = useState(false);
-
-  // Modal animated refs
-  const wicketModalRef = useRef(null);
-  const bowlerModalRef = useRef(null);
-  const declareModalRef = useRef(null);
-  const noBallModalRef = useRef(null);
-  const inningsBreakModalRef = useRef(null);
-  const secondInningsModalRef = useRef(null);
 
   // Declare batsman state
   const [declaringBatsmanId, setDeclaringBatsmanId] = useState('');
@@ -110,7 +105,7 @@ export default function ScoringScreen({
   // Determine batting and bowling rosters for current innings
   const { battingTeamName, bowlingTeamName, battingRoster, bowlingRoster } = useMemo(() => {
     if (!match) return { battingRoster: [], bowlingRoster: [] };
-    const team1BatsFirst = match.battingFirstTeamKey === 'team1';
+    const team1BatsFirst = match.battingFirstTeamKey !== 'team2';
     const isFirstInnings = (innings === 1);
 
     const team1IsBatting = isFirstInnings ? team1BatsFirst : !team1BatsFirst;
@@ -121,8 +116,8 @@ export default function ScoringScreen({
     return {
       battingTeamName: battingTeam.name,
       bowlingTeamName: bowlingTeam.name,
-      battingRoster: battingTeam.playerIds || [],
-      bowlingRoster: bowlingTeam.playerIds || []
+      battingRoster: rosterIds(battingTeam),
+      bowlingRoster: rosterIds(bowlingTeam)
     };
   }, [match, innings]);
 
@@ -141,7 +136,7 @@ export default function ScoringScreen({
 
   // Filter events strictly for the active innings
   const currentInningsEvents = useMemo(() => {
-    return (events || []).filter(e => e && e.innings === innings);
+    return (events || []).filter(e => e && Number(e.innings ?? 1) === innings);
   }, [events, innings]);
 
   // Load events for current innings from Dexie
@@ -153,9 +148,9 @@ export default function ScoringScreen({
 
       if (innings === 2) {
         const inn1Events = await getInningsEvents(match._id, 1);
-        const team1BatsFirst = match.battingFirstTeamKey === 'team1';
-        const inn1Batting = team1BatsFirst ? match.team1.playerIds : match.team2.playerIds;
-        const inn1Bowling = team1BatsFirst ? match.team2.playerIds : match.team1.playerIds;
+        const team1BatsFirst = match.battingFirstTeamKey !== 'team2';
+        const inn1Batting = team1BatsFirst ? rosterIds(match.team1) : rosterIds(match.team2);
+        const inn1Bowling = team1BatsFirst ? rosterIds(match.team2) : rosterIds(match.team1);
         const inn1State = computeInningsState(match.rules, inn1Events, inn1Batting, inn1Bowling, {
           openingStrikerId: match?.openers?.innings1?.openingStrikerId || inn1Batting[0],
           openingNonStrikerId: match?.openers?.innings1?.openingNonStrikerId || inn1Batting[1],
@@ -214,45 +209,10 @@ export default function ScoringScreen({
     })).filter(b => b.stat);
   }, [state, battingRoster]);
 
-  // GSAP animation for modals
-  const animateModalIn = (ref) => {
-    if (ref.current) {
-      gsap.fromTo(
-        ref.current,
-        { opacity: 0 },
-        { opacity: 1, duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.18, ease: 'power2.out' }
-      );
-    }
-  };
-
-  useEffect(() => {
-    if (showWicketModal) animateModalIn(wicketModalRef);
-  }, [showWicketModal]);
-
-  useEffect(() => {
-    if (showBowlerModal) animateModalIn(bowlerModalRef);
-  }, [showBowlerModal]);
-
-  useEffect(() => {
-    if (showDeclareModal) animateModalIn(declareModalRef);
-  }, [showDeclareModal]);
-
-  useEffect(() => {
-    if (showNoBallModal) animateModalIn(noBallModalRef);
-  }, [showNoBallModal]);
-
-  useEffect(() => {
-    if (showInningsBreakModal) animateModalIn(inningsBreakModalRef);
-  }, [showInningsBreakModal]);
-
-  useEffect(() => {
-    if (showSecondInningsOpenersModal) animateModalIn(secondInningsModalRef);
-  }, [showSecondInningsOpenersModal]);
-
   // Close modals on Escape key press
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !deliveryEditor) {
         if (showNoBallModal) setShowNoBallModal(false);
         else if (showDeclareModal) setShowDeclareModal(false);
         else if (showWicketModal) setShowWicketModal(false);
@@ -261,7 +221,7 @@ export default function ScoringScreen({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showNoBallModal, showDeclareModal, showWicketModal, showBowlerModal, state?.needBowlerSelection]);
+  }, [showNoBallModal, showDeclareModal, showWicketModal, showBowlerModal, state?.needBowlerSelection, deliveryEditor]);
 
   // Handle over completion or innings end triggers
   useEffect(() => {
@@ -275,6 +235,8 @@ export default function ScoringScreen({
       }
       return;
     }
+
+    if (showInningsBreakModal) setShowInningsBreakModal(false);
 
     // Between-overs bowler selection prompt
     if (state.needBowlerSelection && currentInningsEvents.length > 0) {
@@ -293,9 +255,6 @@ export default function ScoringScreen({
     }
   }, [state?.inningsStatus, state?.needBowlerSelection, state?.currentOver, pendingNextBowlerId, currentInningsEvents.length, bowlingRoster, innings]);
 
-  // Keypad press handler (pure CSS active:opacity-90 touch-btn transition for instant 60 FPS mobile response)
-  const handleKeypadPressAnimation = () => {};
-
   // Record a delivery
   const handleRecordBall = async ({
     runsOffBat = 0,
@@ -303,8 +262,7 @@ export default function ScoringScreen({
     extraRuns = 0,
     wicket = null,
     nextBatsman = null
-  }, e = null) => {
-    if (e) handleKeypadPressAnimation(e);
+  }) => {
     triggerHaptic(10);
     if (!state || state.inningsStatus !== INNINGS_STATUS.LIVE) return;
 
@@ -413,8 +371,7 @@ export default function ScoringScreen({
   };
 
   // Undo last event (soft-delete)
-  const handleUndo = async (e = null) => {
-    if (e) handleKeypadPressAnimation(e);
+  const handleUndo = async () => {
     triggerHaptic(15);
     try {
       const undone = await softDeleteLastEvent(match._id, innings);
@@ -435,8 +392,7 @@ export default function ScoringScreen({
   };
 
   // Open Wicket Modal (only Bowled, Caught, Run Out)
-  const handleOpenWicketModal = (e = null) => {
-    if (e) handleKeypadPressAnimation(e);
+  const handleOpenWicketModal = () => {
     triggerHaptic(12);
     setWicketType(WICKET_TYPES.BOWLED);
     setOutBatsmanId(state.strikerId);
@@ -502,9 +458,9 @@ export default function ScoringScreen({
   const handleStartSecondInnings = () => {
     setShowInningsBreakModal(false);
 
-    const team1BatsFirst = match.battingFirstTeamKey === 'team1';
-    const inn2BattingRoster = team1BatsFirst ? match.team2.playerIds : match.team1.playerIds;
-    const inn2BowlingRoster = team1BatsFirst ? match.team1.playerIds : match.team2.playerIds;
+    const team1BatsFirst = match.battingFirstTeamKey !== 'team2';
+    const inn2BattingRoster = team1BatsFirst ? rosterIds(match.team2) : rosterIds(match.team1);
+    const inn2BowlingRoster = team1BatsFirst ? rosterIds(match.team1) : rosterIds(match.team2);
 
     setSecondStrikerId(inn2BattingRoster[0] || '');
     setSecondNonStrikerId(inn2BattingRoster.length > 1 ? (inn2BattingRoster[1] || '') : '');
@@ -514,8 +470,8 @@ export default function ScoringScreen({
   };
 
   const handleConfirmSecondInningsOpeners = async () => {
-    const team1BatsFirst = match.battingFirstTeamKey === 'team1';
-    const inn2BattingRoster = team1BatsFirst ? match.team2.playerIds : match.team1.playerIds;
+    const team1BatsFirst = match.battingFirstTeamKey !== 'team2';
+    const inn2BattingRoster = team1BatsFirst ? rosterIds(match.team2) : rosterIds(match.team1);
     const isSoloBatting = inn2BattingRoster.length === 1;
 
     if (!secondStrikerId) {
@@ -535,8 +491,8 @@ export default function ScoringScreen({
 
     // Compute 1st innings runs before switching
     const inn1Events = await getInningsEvents(match._id, 1);
-    const inn1Batting = team1BatsFirst ? match.team1.playerIds : match.team2.playerIds;
-    const inn1Bowling = team1BatsFirst ? match.team2.playerIds : match.team1.playerIds;
+    const inn1Batting = team1BatsFirst ? rosterIds(match.team1) : rosterIds(match.team2);
+    const inn1Bowling = team1BatsFirst ? rosterIds(match.team2) : rosterIds(match.team1);
     const inn1State = computeInningsState(match.rules, inn1Events, inn1Batting, inn1Bowling, {
       openingStrikerId: match?.openers?.innings1?.openingStrikerId || inn1Batting[0],
       openingNonStrikerId: match?.openers?.innings1?.openingNonStrikerId || inn1Batting[1],
@@ -607,6 +563,14 @@ export default function ScoringScreen({
     );
   }
 
+  const canCorrectBall = currentInningsEvents.some(isDelivery);
+  const openDeliveryEditor = (eventId = '') => setDeliveryEditor({ eventId });
+  const recentBallsButton = canCorrectBall && (
+    <button type="button" onClick={() => openDeliveryEditor()}
+      className="min-h-11 shrink-0 rounded-md px-2 text-xs font-bold text-accent-700 hover:bg-accent-50">
+      Edit recent balls
+    </button>
+  );
   const activeBowlerId = pendingNextBowlerId || state.currentBowlerId || effectiveOpeners.openingBowlerId;
   const bowler = state.bowlerStats.get(activeBowlerId) || null;
 
@@ -625,8 +589,8 @@ export default function ScoringScreen({
         <button
           key={num}
           type="button"
-          onClick={(e) => handleRecordBall({ runsOffBat: num }, e)}
-          className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-slate-50 text-slate-900 font-mono font-bold text-2xl sm:text-3xl rounded-md border border-slate-400 flex items-center justify-center transition"
+          onClick={() => handleRecordBall({ runsOffBat: num })}
+          className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-slate-50 text-slate-900 font-mono font-bold text-2xl sm:text-3xl rounded-md border border-slate-300 flex items-center justify-center transition"
         >
           {num}
         </button>
@@ -635,22 +599,22 @@ export default function ScoringScreen({
       {/* Row 2: [ 4 ] [ 6 ] [ wd ] */}
       <button
         type="button"
-        onClick={(e) => handleRecordBall({ runsOffBat: 4 }, e)}
-        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-accent-50 text-accent-600 font-mono font-black text-2xl sm:text-3xl rounded-md border border-slate-400 flex items-center justify-center transition"
+        onClick={() => handleRecordBall({ runsOffBat: 4 })}
+        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-accent-50 text-accent-600 font-mono font-black text-2xl sm:text-3xl rounded-md border border-slate-300 flex items-center justify-center transition"
       >
         4
       </button>
       <button
         type="button"
-        onClick={(e) => handleRecordBall({ runsOffBat: 6 }, e)}
-        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-accent-50 text-accent-600 font-mono font-black text-2xl sm:text-3xl rounded-md border border-slate-400 flex items-center justify-center transition"
+        onClick={() => handleRecordBall({ runsOffBat: 6 })}
+        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-accent-50 text-accent-600 font-mono font-black text-2xl sm:text-3xl rounded-md border border-slate-300 flex items-center justify-center transition"
       >
         6
       </button>
       <button
         type="button"
-        onClick={(e) => handleRecordBall({ extraType: EXTRA_TYPES.WIDE }, e)}
-        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-accent-50 text-accent-600 font-bold text-lg sm:text-xl rounded-md border border-slate-400 flex items-center justify-center transition"
+        onClick={() => handleRecordBall({ extraType: EXTRA_TYPES.WIDE })}
+        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-accent-50 text-accent-600 font-bold text-lg sm:text-xl rounded-md border border-slate-300 flex items-center justify-center transition"
       >
         wd
       </button>
@@ -658,11 +622,8 @@ export default function ScoringScreen({
       {/* Row 3: [ No Ball ] [ Wicket ] [ Undo ] */}
       <button
         type="button"
-        onClick={(e) => {
-          handleKeypadPressAnimation(e);
-          setShowNoBallModal(true);
-        }}
-        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-accent-50 text-accent-600 font-bold text-xs sm:text-sm md:text-base rounded-md border border-slate-400 flex items-center justify-center transition text-center px-1"
+        onClick={() => setShowNoBallModal(true)}
+        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-accent-50 text-accent-600 font-bold text-xs sm:text-sm md:text-base rounded-md border border-slate-300 flex items-center justify-center transition text-center px-1"
       >
         No Ball
       </button>
@@ -676,7 +637,7 @@ export default function ScoringScreen({
       <button
         type="button"
         onClick={handleUndo}
-        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm md:text-base rounded-md border border-slate-400 flex items-center justify-center transition text-center px-1"
+        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm md:text-base rounded-md border border-slate-300 flex items-center justify-center transition text-center px-1"
       >
         Undo
       </button>
@@ -684,9 +645,9 @@ export default function ScoringScreen({
   );
 
   return (
-    <div className="md:max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto pt-1 font-sans select-none text-slate-900 pb-[295px] md:pb-6">
+    <div className="scoring-screen md:max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto pt-1 font-sans select-none text-slate-900 pb-[295px] md:pb-6">
       {/* Responsive layout: 1 Column on Mobile, 2 Columns Dashboard on Laptop (md+) */}
-      <div className="md:grid md:grid-cols-12 md:gap-5 lg:gap-6 items-start">
+      <div className="scoring-content md:grid md:grid-cols-12 md:gap-5 lg:gap-6 items-start">
         {/* ======================================================== */}
         {/* LEFT COLUMN: CARDS 1, 2, 3 (Score, Batting, Bowling) */}
         {/* ======================================================== */}
@@ -718,7 +679,7 @@ export default function ScoringScreen({
 
             {/* 2nd Innings Target Info */}
             {innings === 2 && state.target && (
-              <div className="text-center text-xs sm:text-sm font-bold text-accent-600 pt-2 border-t-2 border-slate-100 whitespace-nowrap overflow-hidden text-ellipsis">
+              <div className="text-center text-xs sm:text-sm font-bold text-accent-600 pt-2 border-t-2 border-slate-200 whitespace-nowrap overflow-hidden text-ellipsis">
                 Target: {state.target} • Need {state.runsNeeded} off {state.ballsRemaining} balls
                 {state.requiredRate && <span className="text-slate-500 ml-1 font-normal">(RRR {state.requiredRate})</span>}
               </div>
@@ -726,7 +687,7 @@ export default function ScoringScreen({
 
             {/* Free Hit Banner */}
             {state.isFreeHitNext && (
-              <div className="text-center text-xs font-black uppercase tracking-wider py-1.5 rounded-md bg-accent-600 text-white animate-pulse">
+              <div className="text-center text-xs font-black uppercase tracking-wider py-1.5 rounded-md bg-accent-600 text-white">
                 ⚡ Free Hit Delivery
               </div>
             )}
@@ -734,9 +695,9 @@ export default function ScoringScreen({
           </div>
 
           {/* CARD 2: BATTING CARD (Stable order, star moves!) */}
-          <div className="border-y border-black bg-white px-3 py-3 space-y-2.5">
+          <div className="border-y border-slate-700 bg-white px-3 py-3 space-y-2.5">
             {/* Header: Batting | Run Ball */}
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500 pb-1.5 border-b-2 border-slate-100">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-500 pb-1.5 border-b-2 border-slate-200">
               <div className="flex items-center gap-2">
                 <span className="text-slate-700">Batting</span>
                 {!state.isLastManMode && state.nonStrikerId && (
@@ -786,7 +747,7 @@ export default function ScoringScreen({
           </div>
 
           {/* CARD 3: BOWLING & OVER CARD */}
-          <div className="border-y border-black bg-white px-3 py-3 space-y-3">
+          <div className="border-y border-slate-700 bg-white px-3 py-3 space-y-3">
             {/* Top row: Bowler Name & Figures */}
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -803,33 +764,40 @@ export default function ScoringScreen({
                 </button>
               </div>
               {bowler && (
-                <div className="shrink-0 whitespace-nowrap rounded-md border border-slate-400 bg-slate-50 px-2 py-1 font-mono text-xs font-bold text-slate-900 sm:text-sm">
+                <div className="shrink-0 whitespace-nowrap rounded-md border border-slate-300 bg-slate-50 px-2 py-1 font-mono text-xs font-bold text-slate-900 sm:text-sm">
                   {bowler.runs}/{bowler.wickets}
                   <span className="text-slate-500 ml-1 font-medium">({bowler.oversText})</span>
                 </div>
               )}
             </div>
 
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-600">This over</span>
+              {recentBallsButton}
+            </div>
             {/* Bottom row: Current over balls horizontal chip reel */}
             <div className="flex items-center gap-2 overflow-x-auto py-1 no-scrollbar">
               {state.thisOverBalls.length === 0 ? (
                 <span className="text-xs text-slate-400 italic py-1">New over starting...</span>
               ) : (
                 state.thisOverBalls.map((chip, idx) => (
-                  <span
-                    key={idx}
-                    className={`min-w-8 h-8 px-2 rounded-md flex items-center justify-center font-mono text-xs font-bold border shrink-0 ${
+                  <button type="button"
+                    key={chip.eventId || idx}
+                    disabled={!chip.eventId}
+                    aria-label={`Correct delivery ${idx + 1} in this over: ${chip.text === '•' ? '0' : chip.text}`}
+                    onClick={() => openDeliveryEditor(chip.eventId)}
+                    className={`min-w-11 h-11 px-2 rounded-md flex items-center justify-center font-mono text-xs font-bold border shrink-0 ${
                       chip.chipClass === 'wicket'
                         ? 'bg-accent-600 text-white border-accent-600'
                         : chip.chipClass === 'extra'
                         ? 'bg-accent-50 text-accent-700 border-accent-300'
                         : chip.chipClass === 'four' || chip.chipClass === 'six'
-                        ? 'bg-slate-900 text-white border-slate-400'
-                        : 'bg-slate-100 text-slate-800 border-slate-400'
+                        ? 'bg-slate-900 text-white border-slate-300'
+                        : 'bg-slate-100 text-slate-800 border-slate-300'
                     }`}
                   >
                     {chip.text === '•' ? '0' : chip.text}
-                  </span>
+                  </button>
                 ))
               )}
             </div>
@@ -841,7 +809,7 @@ export default function ScoringScreen({
         {/* ======================================================== */}
         <div className="hidden md:block md:col-span-5 space-y-4">
           <div className="bg-white p-4 lg:p-5 space-y-3 sticky top-20">
-            <div className="flex items-center justify-between pb-2 border-b-2 border-slate-100">
+            <div className="flex items-center justify-between pb-2 border-b-2 border-slate-200">
               <span className="text-xs font-black uppercase tracking-wider text-slate-700">
                 Scoring Keypad
               </span>
@@ -854,12 +822,12 @@ export default function ScoringScreen({
             {renderKeypadGrid()}
 
             {/* Desktop Match Insights */}
-            <div className="pt-3 border-t-2 border-slate-100 grid grid-cols-2 gap-2 text-xs">
-              <div className="bg-slate-50 p-2.5 rounded-md border border-slate-400">
+            <div className="pt-3 border-t-2 border-slate-200 grid grid-cols-2 gap-2 text-xs">
+              <div className="bg-slate-50 p-2.5 rounded-md border border-slate-300">
                 <span className="text-[10px] font-bold text-slate-400 uppercase">Current Run Rate</span>
                 <p className="font-mono font-black text-sm text-slate-900 mt-0.5">{state.currentRunRate}</p>
               </div>
-              <div className="bg-slate-50 p-2.5 rounded-md border border-slate-400">
+              <div className="bg-slate-50 p-2.5 rounded-md border border-slate-300">
                 <span className="text-[10px] font-bold text-slate-400 uppercase">Extras Total</span>
                 <p className="font-mono font-black text-sm text-slate-900 mt-0.5">
                   {state.extras.total} <span className="text-[10px] font-normal text-slate-500">({state.extras.wides}wd, {state.extras.noBalls}nb)</span>
@@ -880,13 +848,24 @@ export default function ScoringScreen({
       </div>
 
       {/* ======================================================== */}
+      {deliveryEditor && (
+        <DeliveryEditor match={match} innings={innings} events={currentInningsEvents} target={state.target}
+          initialEventId={deliveryEditor.eventId} bowlingRoster={bowlingRoster} getPlayerName={getPlayerName}
+          onClose={() => setDeliveryEditor(null)}
+          onSaved={corrected => {
+            setEvents(corrected);
+            setPendingNextBowlerId(null);
+            lastPromptedOverRef.current = -1;
+            showToast('Delivery corrected', 'success');
+          }} />
+      )}
+
       {/* NO-BALL RUNS PICKER MODAL (Centered exact middle) */}
       {/* ======================================================== */}
       {showNoBallModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="modal-backdrop fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            ref={noBallModalRef}
-            className="my-auto bg-white border border-black rounded-2xl w-full max-w-xs p-5 space-y-3"
+            className="panel-enter my-auto bg-white border border-slate-400 rounded-2xl w-full max-w-xs p-5 space-y-3"
           >
             <h3 className="text-sm font-black text-slate-900 text-center">
               Runs off Bat on No-Ball?
@@ -903,7 +882,7 @@ export default function ScoringScreen({
                     setShowNoBallModal(false);
                     handleRecordBall({ extraType: EXTRA_TYPES.NO_BALL, runsOffBat: runs });
                   }}
-                  className="py-3 rounded-md border border-slate-400 font-mono font-black text-base hover:bg-accent-50 hover:text-accent-600 hover:border-accent-400 active:opacity-90 transition"
+                  className="py-3 rounded-md border border-slate-300 font-mono font-black text-base hover:bg-accent-50 hover:text-accent-600 hover:border-accent-400 active:opacity-90 transition"
                 >
                   +{runs}
                 </button>
@@ -924,10 +903,9 @@ export default function ScoringScreen({
       {/* DECLARE BATSMAN MODAL (Centered exact middle) */}
       {/* ======================================================== */}
       {showDeclareModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="modal-backdrop fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            ref={declareModalRef}
-            className="my-auto bg-white border border-black rounded-2xl w-full max-w-sm p-3 space-y-4"
+            className="panel-enter my-auto bg-white border border-slate-400 rounded-2xl w-full max-w-sm p-3 space-y-4"
           >
             <div>
               <h3 className="text-base font-black text-slate-900">
@@ -961,7 +939,7 @@ export default function ScoringScreen({
               )}
             </div>
 
-            <div className="flex gap-2 justify-end pt-3 border-t border-slate-100">
+            <div className="flex gap-2 justify-end pt-3 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => setShowDeclareModal(false)}
@@ -986,10 +964,9 @@ export default function ScoringScreen({
       {/* WICKET MODAL (Centered exact middle) */}
       {/* ======================================================== */}
       {showWicketModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="modal-backdrop fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            ref={wicketModalRef}
-            className="my-auto bg-white border border-black rounded-2xl w-full max-w-sm p-3 space-y-4"
+            className="panel-enter my-auto bg-white border border-slate-400 rounded-2xl w-full max-w-sm p-3 space-y-4"
           >
             <h3 className="text-base font-black text-accent-600">
               Record Wicket
@@ -1012,7 +989,7 @@ export default function ScoringScreen({
                       className={`py-2.5 px-1 rounded-md text-xs font-black capitalize border transition ${
                         wicketType === t
                           ? 'bg-accent-600 text-white border-accent-600'
-                          : 'bg-white text-slate-700 border-slate-400 hover:border-slate-500'
+                          : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'
                       }`}
                     >
                       {t === WICKET_TYPES.RUN_OUT ? 'Run Out' : t}
@@ -1032,7 +1009,7 @@ export default function ScoringScreen({
                       className={`py-2 px-2 rounded-md text-xs font-bold border transition ${
                         outBatsmanId === state.strikerId
                           ? 'bg-accent-50 text-accent-600 border-accent-500'
-                          : 'bg-white text-slate-600 border-slate-400'
+                          : 'bg-white text-slate-600 border-slate-300'
                       }`}
                     >
                       Striker: {getPlayerName(state.strikerId)}
@@ -1043,7 +1020,7 @@ export default function ScoringScreen({
                       className={`py-2 px-2 rounded-md text-xs font-bold border transition ${
                         outBatsmanId === state.nonStrikerId
                           ? 'bg-accent-50 text-accent-600 border-accent-500'
-                          : 'bg-white text-slate-600 border-slate-400'
+                          : 'bg-white text-slate-600 border-slate-300'
                       }`}
                     >
                       Non-Striker: {getPlayerName(state.nonStrikerId)}
@@ -1091,7 +1068,7 @@ export default function ScoringScreen({
               )}
             </div>
 
-            <div className="flex gap-2 justify-end pt-3 border-t border-slate-100">
+            <div className="flex gap-2 justify-end pt-3 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => setShowWicketModal(false)}
@@ -1115,15 +1092,15 @@ export default function ScoringScreen({
       {/* BOWLER SELECTION MODAL (Centered exact middle) */}
       {/* ======================================================== */}
       {showBowlerModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="modal-backdrop fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            ref={bowlerModalRef}
-            className="my-auto bg-white border border-black rounded-2xl w-full max-w-xs p-3 space-y-4"
+            className="panel-enter my-auto bg-white border border-slate-400 rounded-2xl w-full max-w-xs p-3 space-y-4"
           >
             <div>
               <h3 className="text-base font-black text-slate-900">
                 {state.needBowlerSelection ? 'Over Finished! Select Next Bowler' : 'Change Bowler'}
               </h3>
+              {recentBallsButton}
               <p className="text-xs text-slate-500 mt-1">
                 Same bowler cannot bowl two consecutive overs unless only 1 bowler is playing.
               </p>
@@ -1143,10 +1120,10 @@ export default function ScoringScreen({
                     onClick={() => setSelectedBowlerId(id)}
                     className={`w-full text-left px-3 py-2.5 rounded-md text-xs font-bold flex justify-between items-center border-2 transition ${
                       isPrevious
-                        ? 'opacity-40 cursor-not-allowed bg-slate-50 text-slate-400 border-slate-400'
+                        ? 'opacity-40 cursor-not-allowed bg-slate-50 text-slate-400 border-slate-300'
                         : isSelected
                         ? 'bg-accent-50 text-accent-600 border-accent-500'
-                        : 'bg-white text-slate-800 border-slate-400 hover:border-slate-500'
+                        : 'bg-white text-slate-800 border-slate-300 hover:border-slate-400'
                     }`}
                   >
                     <span>{getPlayerName(id)} {isPrevious ? '(Just Bowled)' : ''}</span>
@@ -1160,7 +1137,7 @@ export default function ScoringScreen({
               })}
             </div>
 
-            <div className="flex gap-2 justify-end pt-3 border-t border-slate-100">
+            <div className="flex gap-2 justify-end pt-3 border-t border-slate-200">
               {!state.needBowlerSelection && (
                 <button
                   type="button"
@@ -1186,14 +1163,14 @@ export default function ScoringScreen({
       {/* INNINGS 1 BREAK MODAL (Centered exact middle) */}
       {/* ======================================================== */}
       {showInningsBreakModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="modal-backdrop fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            ref={inningsBreakModalRef}
-            className="my-auto bg-white border border-black rounded-2xl w-full max-w-sm p-3 space-y-4 text-center"
+            className="panel-enter my-auto bg-white border border-slate-400 rounded-2xl w-full max-w-sm p-3 space-y-4 text-center"
           >
             <h3 className="text-xl font-black text-slate-900">
               1st Innings Complete!
             </h3>
+            {recentBallsButton}
             <div className="py-2">
               <span className="text-5xl font-black font-mono text-accent-600">
                 {state.runs}
@@ -1224,10 +1201,9 @@ export default function ScoringScreen({
       {/* 2ND INNINGS OPENERS MODAL (Centered exact middle) */}
       {/* ======================================================== */}
       {showSecondInningsOpenersModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="modal-backdrop fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            ref={secondInningsModalRef}
-            className="my-auto bg-white border border-black rounded-2xl w-full max-w-sm p-3 space-y-4"
+            className="panel-enter my-auto bg-white border border-slate-400 rounded-2xl w-full max-w-sm p-3 space-y-4"
           >
             <h3 className="text-lg font-black text-slate-900">
               2nd Innings Openers

@@ -23,6 +23,7 @@ export default function App() {
   const [viewingSummaryMatch, setViewingSummaryMatch] = useState(null);
   const [players, setPlayers] = useState([]);
   const [reusedSetup, setReusedSetup] = useState(null);
+  const [backupRevision, setBackupRevision] = useState(0);
   const [toast, setToast] = useState(null);
 
   const navigateTab = (newTab, options = {}) => {
@@ -117,6 +118,12 @@ export default function App() {
     showToast(summary || 'Match completed', 'success');
   };
 
+  const handleBackupImported = () => {
+    setBackupRevision(revision => revision + 1);
+    refreshPlayers();
+    checkActiveMatch();
+  };
+
   const handleReuseTeams = (match, editTeams) => {
     setReusedSetup({ match, editTeams });
     navigateTab('setup');
@@ -138,7 +145,7 @@ export default function App() {
       <Header setActiveTab={navigateTab} />
       <BottomNavigation activeTab={activeTab} onNavigate={navigateTab} />
 
-        <main className="flex-1 w-full max-w-6xl mx-auto pt-1 md:px-3 md:pt-3 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-24 md:pb-24 transition-opacity duration-150">
+        <main className="flex-1 w-full max-w-6xl mx-auto md:px-3 md:pt-3 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-24 md:pb-24">
           {/* SCORING / LIVE MATCH TAB */}
           {activeTab === 'scoring' && (
             activeMatch ? (
@@ -151,7 +158,7 @@ export default function App() {
                 showToast={showToast}
               />
             ) : (
-              <MatchList onSelectMatch={handleSelectMatch} onReuseTeams={handleReuseTeams}
+              <MatchList key={backupRevision} onBackupImported={handleBackupImported} onSelectMatch={handleSelectMatch} onReuseTeams={handleReuseTeams}
               onMatchDeleted={id => { if (activeMatch?._id === id) setActiveMatch(null); }} onNewMatch={() => navigateTab('setup')} showToast={showToast} />
             )
           )}
@@ -177,6 +184,8 @@ export default function App() {
           {/* MATCHES LIST TAB */}
           {activeTab === 'matches' && (
             <MatchList
+              key={backupRevision}
+              onBackupImported={handleBackupImported}
               onSelectMatch={handleSelectMatch} onReuseTeams={handleReuseTeams}
               onMatchDeleted={id => { if (activeMatch?._id === id) setActiveMatch(null); }}
               onNewMatch={() => navigateTab('setup')}

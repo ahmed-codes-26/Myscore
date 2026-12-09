@@ -54,19 +54,10 @@ export default function MatchSummary({ match, players, onBack, onNewMatch, showT
   const currentBattingTeam = activeTab === 1 ? inn1BattingTeam : inn2BattingTeam;
 
   return (
-    <div className="md:max-w-md lg:max-w-4xl mx-auto pt-1 space-y-4 font-sans text-slate-900 pb-20">
+    <div className="md:max-w-md lg:max-w-4xl mx-auto space-y-4 font-sans text-slate-900 pb-20">
       {/* Top Banner */}
-      <div className="border-y border-black bg-white px-3 py-3 space-y-3">
-        <div className="flex flex-wrap justify-between items-center gap-2">
-<BackButton onClick={onBack}>Back to Matches</BackButton>
-          <div className="flex flex-wrap items-center gap-2">
-            <PDFExportButton report="match" data={{ match, inn1State, inn2State, players }} showToast={showToast} />
-
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-400">
-              {match.status}
-            </span>
-          </div>
-        </div>
+      <div className="border-b border-slate-700 bg-white px-3 py-3 md:border-t space-y-3">
+        <BackButton onClick={onBack}>Back to Matches</BackButton>
 
         <div>
           <h2 className="break-words text-xl sm:text-2xl font-black text-slate-900">
@@ -79,10 +70,16 @@ export default function MatchSummary({ match, players, onBack, onNewMatch, showT
           )}
         </div>
 
-        <button type="button" onClick={onNewMatch} className="min-h-11 w-full rounded-md bg-accent-600 px-4 py-3 text-sm font-black text-white hover:bg-accent-700 active:bg-accent-800">Start a New Match</button>
-        <div className="grid grid-cols-2 gap-2 pt-3 border-t-2 border-slate-100">
+        <div className="grid grid-cols-2 divide-x divide-slate-200 rounded-lg bg-slate-50">
           <ScoreTotal name={inn1BattingTeam} state={inn1State} innings="1st" />
           <ScoreTotal name={inn2BattingTeam} state={inn2State} innings="2nd" />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
+          <PDFExportButton report="match" data={{ match, inn1State, inn2State, players }} showToast={showToast} />
+          <button type="button" onClick={onNewMatch}
+            className="min-h-11 rounded-md bg-accent-600 px-3 text-xs font-bold text-white hover:bg-accent-700 active:bg-accent-800">
+            New match
+          </button>
         </div>
       </div>
 
@@ -93,7 +90,7 @@ export default function MatchSummary({ match, players, onBack, onNewMatch, showT
           className={`flex-1 py-2 px-3 rounded-md border-2 transition text-center ${
             activeTab === 1
               ? 'bg-accent-600 text-white border-accent-600'
-              : 'bg-white text-slate-700 border-slate-400 hover:border-slate-500'
+              : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'
           }`}
         >
           <span className="block text-xs font-black truncate">1st Innings</span>
@@ -107,7 +104,7 @@ export default function MatchSummary({ match, players, onBack, onNewMatch, showT
             className={`flex-1 py-2 px-3 rounded-md border-2 transition text-center ${
               activeTab === 2
                 ? 'bg-accent-600 text-white border-accent-600'
-                : 'bg-white text-slate-700 border-slate-400 hover:border-slate-500'
+                : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'
             }`}
           >
             <span className="block text-xs font-black truncate">2nd Innings</span>
@@ -120,7 +117,7 @@ export default function MatchSummary({ match, players, onBack, onNewMatch, showT
 
       {/* Scorecard Table (Responsive & Spacious on Desktop) */}
       {currentState && (
-        <div className="border-y border-black bg-white px-3 py-3 space-y-6">
+        <div className="border-y border-slate-700 bg-white px-3 py-3 space-y-6">
           {/* Batting Section */}
           <div className="space-y-3">
             <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800">
@@ -130,7 +127,7 @@ export default function MatchSummary({ match, players, onBack, onNewMatch, showT
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b-2 border-black text-[10px] sm:text-xs font-bold text-slate-500 uppercase">
+                  <tr className="border-b-2 border-slate-700 text-[10px] sm:text-xs font-bold text-slate-500 uppercase">
                     <th className="py-2 pr-2 font-bold">Batter</th>
                     <th className="py-2 px-1 text-right font-mono w-10 sm:w-12">R</th>
                     <th className="py-2 px-1 text-right font-mono w-10 sm:w-12">B</th>
@@ -163,7 +160,7 @@ export default function MatchSummary({ match, players, onBack, onNewMatch, showT
             </div>
 
             {/* Extras line */}
-            <div className="pt-2 border-t-2 border-slate-100 flex justify-between text-xs sm:text-sm font-semibold text-slate-600">
+            <div className="pt-2 border-t-2 border-slate-200 flex justify-between text-xs sm:text-sm font-semibold text-slate-600">
               <span>Extras (wd {currentState.extras.wides}, nb {currentState.extras.noBalls})</span>
               <span className="font-mono font-black text-slate-900">{currentState.extras.total}</span>
             </div>
@@ -174,7 +171,7 @@ export default function MatchSummary({ match, players, onBack, onNewMatch, showT
           </div>
 
           {/* Bowling Section */}
-          <div className="pt-4 border-t-2 border-slate-100 space-y-3">
+          <div className="pt-4 border-t-2 border-slate-200 space-y-3">
             <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800">
               Bowling
             </h3>
@@ -182,7 +179,7 @@ export default function MatchSummary({ match, players, onBack, onNewMatch, showT
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b-2 border-black text-[10px] sm:text-xs font-bold text-slate-400 uppercase">
+                  <tr className="border-b-2 border-slate-700 text-[10px] sm:text-xs font-bold text-slate-400 uppercase">
                     <th className="py-2 pr-2 font-bold">Bowler</th>
                     <th className="py-2 px-1 text-right font-mono w-10 sm:w-12">O</th>
                     <th className="py-2 px-1 text-right font-mono w-8 sm:w-10">M</th>
