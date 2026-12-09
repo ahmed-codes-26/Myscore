@@ -76,8 +76,8 @@ export default function MatchList({ onSelectMatch, onBackupImported, onReuseTeam
         </button>
       </div>
     </div>
-    <div className="space-y-3">
-      {live.map(({ match, error: scoreError }) => <section key={match._id} className="space-y-2 border-y border-slate-700 bg-white px-3 py-3">
+    <div className="divide-y divide-slate-200 border-y border-slate-700 bg-white">
+      {live.map(({ match, error: scoreError }) => <section key={match._id} className="space-y-2 px-3 py-3">
         <p className="text-xs font-black text-accent-600">Match is live</p>
         <h3 className="break-words text-base font-black">{match.team1?.name || 'Team 1'} vs {match.team2?.name || 'Team 2'}</h3>
         <p className="text-sm text-slate-600">Do you want to continue?</p>
@@ -86,8 +86,8 @@ export default function MatchList({ onSelectMatch, onBackupImported, onReuseTeam
           {deleteControl(match)}
         </div>
       </section>)}
-      {loading ? <p className="py-8 text-center text-sm text-slate-500">Loading matches...</p> : error ? <p role="alert" className="py-8 text-center text-sm text-red-700">Match history could not be loaded. Please reload to try again.</p> : history.length === 0 ? <p className="border-y border-slate-700 bg-white px-3 py-3 text-sm text-slate-600">No completed matches yet. Start a new match above.</p> : <div className="grid gap-4 md:grid-cols-2">
-        {history.map(({ match, first, second, firstTeam, secondTeam, error: scoreError }) => <article key={match._id} className="min-w-0 space-y-3 border-y border-slate-700 bg-white px-3 py-3">
+      {loading ? <p className="py-8 text-center text-sm text-slate-500">Loading matches...</p> : error ? <p role="alert" className="py-8 text-center text-sm text-red-700">Match history could not be loaded. Please reload to try again.</p> : history.length === 0 ? <p className="px-3 py-3 text-sm text-slate-600">No completed matches yet. Start a new match above.</p> : <div className="grid divide-y divide-slate-200 md:grid-cols-2 md:gap-4 md:divide-y-0">
+        {history.map(({ match, first, second, firstTeam, secondTeam, error: scoreError }) => <article key={match._id} className="min-w-0 space-y-3 px-3 py-3">
           <h4 className="break-words text-base font-black text-slate-900">{match.team1?.name || 'Team 1'} vs {match.team2?.name || 'Team 2'}</h4>
           <p className="break-words text-sm font-black text-accent-600">{match.result?.summary?.replace(/[!]+$/, '') || match.status}</p>
           {scoreError ? <p role="alert" className="text-sm text-red-700">Score unavailable: {scoreError}</p> : <div className="grid grid-cols-2 divide-x divide-slate-200 rounded-lg bg-slate-50"><ScoreTotal name={firstTeam.name} state={first} /><ScoreTotal name={secondTeam.name} state={second} /></div>}

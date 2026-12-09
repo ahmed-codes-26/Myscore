@@ -162,12 +162,12 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
         ) : (
           <>
             {/* MOBILE VIEW: Clean, spacious list cards */}
-            <div className="block sm:hidden space-y-2.5">
+            <div className="divide-y divide-slate-200 bg-white sm:hidden">
               {filtered.map((player) => (
                 <div
                   key={player._id}
                   onClick={() => handleSelectPlayer(player)}
-                  className="border-y border-slate-700 bg-white px-3 py-2 flex items-center justify-between transition hover:bg-slate-50 active:bg-slate-100 cursor-pointer group"
+                  className="flex items-center justify-between px-3 py-2 transition hover:bg-slate-50 active:bg-slate-100 cursor-pointer group"
                 >
                   <div className="flex items-center gap-3 min-w-0 pr-2">
                     <div className="w-10 h-10 rounded-md bg-slate-100 border border-slate-300 text-slate-800 font-black flex items-center justify-center text-sm shrink-0">

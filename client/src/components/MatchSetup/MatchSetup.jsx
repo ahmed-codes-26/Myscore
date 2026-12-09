@@ -389,7 +389,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                 </div>
 
                 {/* Player List for Team 1 */}
-                <div className="-mx-3 border-y border-slate-700 py-2 max-h-80 overflow-y-auto no-scrollbar space-y-1.5">
+                <div className="-mx-3 max-h-80 divide-y divide-slate-200 overflow-y-auto no-scrollbar">
                   {players.length === 0 ? (
                     <p className="text-xs text-slate-400 text-center py-8">No players in pool yet.</p>
                   ) : (
@@ -403,12 +403,12 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                           disabled={isTakenOther && !canMovePlayers}
                           aria-pressed={isSelected}
                           onClick={() => handleTogglePlayerSelection('team1', p._id)}
-                          className={`w-full text-left px-3 py-3 text-xs sm:text-sm min-h-[48px] font-bold gap-2 flex justify-between items-center transition border-y ${
+                          className={`w-full text-left px-3 py-3 text-xs sm:text-sm min-h-[48px] font-bold gap-2 flex justify-between items-center transition ${
                             isSelected
-                              ? 'bg-accent-50 text-accent-700 border-accent-500'
+                              ? 'bg-accent-50 text-accent-700'
                               : isTakenOther && !canMovePlayers
-                              ? 'opacity-30 cursor-not-allowed text-slate-400 border-transparent bg-slate-100'
-                              : 'text-slate-800 bg-white border-slate-300 hover:border-slate-400'
+                              ? 'opacity-30 cursor-not-allowed text-slate-400 bg-slate-100'
+                              : 'text-slate-800 bg-white hover:bg-slate-50'
                           }`}
                         >
                           <span className="truncate">{p.name} {p.isGuest ? '(Guest)' : ''}</span>
@@ -470,7 +470,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                 </div>
 
                 {/* Player List for Team 2 */}
-                <div className="-mx-3 border-y border-slate-700 py-2 max-h-80 overflow-y-auto no-scrollbar space-y-1.5">
+                <div className="-mx-3 max-h-80 divide-y divide-slate-200 overflow-y-auto no-scrollbar">
                   {players.length === 0 ? (
                     <p className="text-xs text-slate-400 text-center py-8">No players in pool yet.</p>
                   ) : (
@@ -484,12 +484,12 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                           disabled={isTakenOther && !canMovePlayers}
                           aria-pressed={isSelected}
                           onClick={() => handleTogglePlayerSelection('team2', p._id)}
-                          className={`w-full text-left px-3 py-3 text-xs sm:text-sm min-h-[48px] font-bold gap-2 flex justify-between items-center transition border-y ${
+                          className={`w-full text-left px-3 py-3 text-xs sm:text-sm min-h-[48px] font-bold gap-2 flex justify-between items-center transition ${
                             isSelected
-                              ? 'bg-accent-50 text-accent-700 border-accent-500'
+                              ? 'bg-accent-50 text-accent-700'
                               : isTakenOther && !canMovePlayers
-                              ? 'opacity-30 cursor-not-allowed text-slate-400 border-transparent bg-slate-100'
-                              : 'text-slate-800 bg-white border-slate-300 hover:border-slate-400'
+                              ? 'opacity-30 cursor-not-allowed text-slate-400 bg-slate-100'
+                              : 'text-slate-800 bg-white hover:bg-slate-50'
                           }`}
                         >
                           <span className="truncate">{p.name} {p.isGuest ? '(Guest)' : ''}</span>
@@ -570,7 +570,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
           </div>
 
           {/* Navigation Buttons (Back & Next / Start) */}
-          <div className="flex items-center justify-between gap-3 pt-5 border-t-2 border-slate-200 mt-4">
+          <div className="flex items-center justify-between gap-3 pt-3">
             {stepIndex > 0 ? (
               <BackButton onClick={handlePrevStep}>Back</BackButton>
             ) : (
