@@ -96,7 +96,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-8 h-8 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+            className="w-8 h-8 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600"
             title="Close"
           >
             {/* Bold straight-line cross icon */}
@@ -125,7 +125,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
               placeholder="e.g. Ahmed Ali"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-red-500 transition"
+              className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-accent-500 transition"
             />
           </div>
 
@@ -139,7 +139,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
               placeholder="e.g. Right-arm Fast, All-rounder"
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-red-500 transition"
+              className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-accent-500 transition"
             />
           </div>
 
@@ -150,7 +150,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
                 type="checkbox"
                 checked={isGuest}
                 onChange={(e) => setIsGuest(e.target.checked)}
-                className="w-4 h-4 rounded-md border border-slate-400 text-red-600 focus:ring-0 accent-red-600"
+                className="w-4 h-4 rounded-md border border-slate-400 text-accent-600 focus:ring-0 accent-accent-600"
               />
               <span>Mark as Guest (Excluded from career statistics)</span>
             </label>
@@ -171,7 +171,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
                 <button
                   type="button"
                   onClick={() => handleSubmit(null, true)}
-                  className="px-3.5 py-1 bg-red-600 text-white font-black rounded-md"
+                  className="px-3.5 py-1 bg-accent-600 text-white font-black rounded-md"
                 >
                   Add Anyway
                 </button>
@@ -191,7 +191,7 @@ export default function AddPlayerModal({ isOpen, onClose, onPlayerAdded, showToa
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2.5 bg-red-600 hover:bg-red-700 active:opacity-90 text-white text-xs font-black rounded-md transition"
+              className="px-5 py-2.5 bg-accent-600 hover:bg-accent-700 active:opacity-90 text-white text-xs font-black rounded-md transition"
             >
               {submitting ? 'Creating...' : 'Create Player'}
             </button>

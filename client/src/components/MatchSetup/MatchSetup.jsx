@@ -251,9 +251,9 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
               aria-current={isActive ? 'step' : undefined}
               className={`h-2 flex-1 rounded-md transition-all duration-200 ${
                 isActive
-                  ? 'bg-red-600 ring-2 ring-red-200'
+                  ? 'bg-accent-600 ring-2 ring-accent-200'
                   : isCompleted
-                  ? 'bg-red-400 hover:bg-red-500 cursor-pointer'
+                  ? 'bg-accent-400 hover:bg-accent-500 cursor-pointer'
                   : 'bg-slate-200 cursor-not-allowed'
               }`}
             />
@@ -278,7 +278,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                       value={team1Name}
                       onChange={(e) => setTeam1Name(e.target.value)}
                       placeholder="e.g. Gladiators"
-                      className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-3 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-red-500 transition"
+                      className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-3 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-accent-500 transition"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -288,7 +288,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                       value={team2Name}
                       onChange={(e) => setTeam2Name(e.target.value)}
                       placeholder="e.g. Warriors"
-                      className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-3 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-red-500 transition"
+                      className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-3 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-accent-500 transition"
                     />
                   </div>
                 </div>
@@ -304,7 +304,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                 <div className="bg-slate-50 border border-black rounded-2xl p-4 space-y-3">
                   <div className="flex justify-between items-center">
                     <label className="text-xs font-bold text-slate-700">Overs per Innings</label>
-                    <span className="text-sm font-black font-mono text-red-600 bg-red-100 px-3 py-0.5 rounded-md border border-red-200">
+                    <span className="text-sm font-black font-mono text-accent-600 bg-accent-100 px-3 py-0.5 rounded-md border border-accent-200">
                       {oversPerInnings} {oversPerInnings === 1 ? 'Over' : 'Overs'}
                     </span>
                   </div>
@@ -324,7 +324,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                       step="1"
                       value={oversPerInnings}
                       onChange={(e) => setOversPerInnings(Number(e.target.value))}
-                      className="flex-1 h-2 bg-slate-200 rounded-md appearance-none cursor-pointer accent-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+                      className="flex-1 h-2 bg-slate-200 rounded-md appearance-none cursor-pointer accent-accent-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:ring-offset-2"
                     />
                     <button
                       type="button"
@@ -345,7 +345,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                       onClick={() => setBattingFirstTeamKey('team1')}
                       className={`py-3 px-3 text-xs sm:text-sm font-bold rounded-md border-2 text-center transition truncate ${
                         battingFirstTeamKey === 'team1'
-                          ? 'bg-red-600 text-white border-red-600'
+                          ? 'bg-accent-600 text-white border-accent-600'
                           : 'bg-white text-slate-700 border-slate-400 hover:border-slate-500'
                       }`}
                     >
@@ -356,7 +356,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                       onClick={() => setBattingFirstTeamKey('team2')}
                       className={`py-3 px-3 text-xs sm:text-sm font-bold rounded-md border-2 text-center transition truncate ${
                         battingFirstTeamKey === 'team2'
-                          ? 'bg-red-600 text-white border-red-600'
+                          ? 'bg-accent-600 text-white border-accent-600'
                           : 'bg-white text-slate-700 border-slate-400 hover:border-slate-500'
                       }`}
                     >
@@ -374,7 +374,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                   <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                     Select {team1Name} Squad
                   </h2>
-                  <span className="text-xs font-black px-3 py-1 rounded-md bg-red-100 text-red-700 shrink-0">
+                  <span className="text-xs font-black px-3 py-1 rounded-md bg-accent-100 text-accent-700 shrink-0">
                     {team1PlayerIds.length} Selected
                   </span>
                 </div>
@@ -392,12 +392,12 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                         handleQuickAddGuest('team1');
                       }
                     }}
-                    className="min-w-0 flex-1 bg-white border border-slate-400 rounded-2xl px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-red-500"
+                    className="min-w-0 flex-1 bg-white border border-slate-400 rounded-2xl px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-accent-500"
                   />
                   <button
                     type="button"
                     onClick={() => handleQuickAddGuest('team1')}
-                    className="shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2 bg-red-600 hover:bg-red-700 active:opacity-90 text-white text-xs font-bold rounded-md transition"
+                    className="shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2 bg-accent-600 hover:bg-accent-700 active:opacity-90 text-white text-xs font-bold rounded-md transition"
                   >
                     Add Guest
                   </button>
@@ -420,16 +420,16 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                           onClick={() => handleTogglePlayerSelection('team1', p._id)}
                           className={`w-full text-left px-3 py-3 text-xs sm:text-sm min-h-[48px] font-bold gap-2 flex justify-between items-center transition border-y ${
                             isSelected
-                              ? 'bg-red-50 text-red-700 border-red-500'
+                              ? 'bg-accent-50 text-accent-700 border-accent-500'
                               : isTakenOther && !canMovePlayers
                               ? 'opacity-30 cursor-not-allowed text-slate-400 border-transparent bg-slate-100'
                               : 'text-slate-800 bg-white border-slate-400 hover:border-slate-500'
                           }`}
                         >
                           <span className="truncate">{p.name} {p.isGuest ? '(Guest)' : ''}</span>
-                          {isTakenOther && canMovePlayers ? <span className="shrink-0 text-xs text-red-700">Move here</span> : (
+                          {isTakenOther && canMovePlayers ? <span className="shrink-0 text-xs text-accent-700">Move here</span> : (
                             <svg
-                              aria-hidden="true" className={`w-5 h-5 text-red-600 shrink-0 ${isSelected ? "opacity-100" : "opacity-0"}`}
+                              aria-hidden="true" className={`w-5 h-5 text-accent-600 shrink-0 ${isSelected ? "opacity-100" : "opacity-0"}`}
                               viewBox="0 0 24 24"
                               fill="none"
                               stroke="currentColor"
@@ -455,7 +455,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                   <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                     Select {team2Name} Squad
                   </h2>
-                  <span className="text-xs font-black px-3 py-1 rounded-md bg-red-100 text-red-700 shrink-0">
+                  <span className="text-xs font-black px-3 py-1 rounded-md bg-accent-100 text-accent-700 shrink-0">
                     {team2PlayerIds.length} Selected
                   </span>
                 </div>
@@ -473,12 +473,12 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                         handleQuickAddGuest('team2');
                       }
                     }}
-                    className="min-w-0 flex-1 bg-white border border-slate-400 rounded-2xl px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-red-500"
+                    className="min-w-0 flex-1 bg-white border border-slate-400 rounded-2xl px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-accent-500"
                   />
                   <button
                     type="button"
                     onClick={() => handleQuickAddGuest('team2')}
-                    className="shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2 bg-red-600 hover:bg-red-700 active:opacity-90 text-white text-xs font-bold rounded-md transition"
+                    className="shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2 bg-accent-600 hover:bg-accent-700 active:opacity-90 text-white text-xs font-bold rounded-md transition"
                   >
                     Add Guest
                   </button>
@@ -501,16 +501,16 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
                           onClick={() => handleTogglePlayerSelection('team2', p._id)}
                           className={`w-full text-left px-3 py-3 text-xs sm:text-sm min-h-[48px] font-bold gap-2 flex justify-between items-center transition border-y ${
                             isSelected
-                              ? 'bg-red-50 text-red-700 border-red-500'
+                              ? 'bg-accent-50 text-accent-700 border-accent-500'
                               : isTakenOther && !canMovePlayers
                               ? 'opacity-30 cursor-not-allowed text-slate-400 border-transparent bg-slate-100'
                               : 'text-slate-800 bg-white border-slate-400 hover:border-slate-500'
                           }`}
                         >
                           <span className="truncate">{p.name} {p.isGuest ? '(Guest)' : ''}</span>
-                          {isTakenOther && canMovePlayers ? <span className="shrink-0 text-xs text-red-700">Move here</span> : (
+                          {isTakenOther && canMovePlayers ? <span className="shrink-0 text-xs text-accent-700">Move here</span> : (
                             <svg
-                              aria-hidden="true" className={`w-5 h-5 text-red-600 shrink-0 ${isSelected ? "opacity-100" : "opacity-0"}`}
+                              aria-hidden="true" className={`w-5 h-5 text-accent-600 shrink-0 ${isSelected ? "opacity-100" : "opacity-0"}`}
                               viewBox="0 0 24 24"
                               fill="none"
                               stroke="currentColor"
@@ -596,7 +596,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
               <button
                 type="button"
                 onClick={handleNextStep}
-                className="min-h-11 px-5 sm:px-7 py-2.5 bg-red-600 hover:bg-red-700 active:opacity-90 text-white font-black text-xs sm:text-sm rounded-md transition"
+                className="min-h-11 px-5 sm:px-7 py-2.5 bg-accent-600 hover:bg-accent-700 active:opacity-90 text-white font-black text-xs sm:text-sm rounded-md transition"
               >
                 Next →
               </button>
@@ -604,7 +604,7 @@ export default function MatchSetup({ reusedSetup, onMatchStarted, onPlayerAdded,
               <button
                 type="button"
                 onClick={handleConfirmOpenersAndStart}
-                className="px-6 sm:px-8 py-3 bg-red-600 hover:bg-red-700 active:opacity-90 text-white font-black text-sm sm:text-base rounded-md transition"
+                className="px-6 sm:px-8 py-3 bg-accent-600 hover:bg-accent-700 active:opacity-90 text-white font-black text-sm sm:text-base rounded-md transition"
               >
                 Start Match
               </button>

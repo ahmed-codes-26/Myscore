@@ -70,16 +70,16 @@ export default function MatchSummary({ match, players, onBack, onNewMatch, showT
 
         <div>
           <h2 className="break-words text-xl sm:text-2xl font-black text-slate-900">
-            {match.team1.name} <span className="text-red-600 font-bold">vs</span> {match.team2.name}
+            {match.team1.name} <span className="text-accent-600 font-bold">vs</span> {match.team2.name}
           </h2>
           {match.result?.summary && (
-            <p className="break-words text-sm font-black text-red-600 mt-1">
+            <p className="break-words text-sm font-black text-accent-600 mt-1">
               {match.result.summary.replace(/[!]+$/, '')}
             </p>
           )}
         </div>
 
-        <button type="button" onClick={onNewMatch} className="min-h-11 w-full rounded-md bg-red-600 px-4 py-3 text-sm font-black text-white hover:bg-red-700 active:bg-red-800">Start a New Match</button>
+        <button type="button" onClick={onNewMatch} className="min-h-11 w-full rounded-md bg-accent-600 px-4 py-3 text-sm font-black text-white hover:bg-accent-700 active:bg-accent-800">Start a New Match</button>
         <div className="grid grid-cols-2 gap-2 pt-3 border-t-2 border-slate-100">
           <ScoreTotal name={inn1BattingTeam} state={inn1State} innings="1st" />
           <ScoreTotal name={inn2BattingTeam} state={inn2State} innings="2nd" />
@@ -92,12 +92,12 @@ export default function MatchSummary({ match, players, onBack, onNewMatch, showT
           onClick={() => setActiveTab(1)}
           className={`flex-1 py-2 px-3 rounded-md border-2 transition text-center ${
             activeTab === 1
-              ? 'bg-red-600 text-white border-red-600'
+              ? 'bg-accent-600 text-white border-accent-600'
               : 'bg-white text-slate-700 border-slate-400 hover:border-slate-500'
           }`}
         >
           <span className="block text-xs font-black truncate">1st Innings</span>
-          <span className={`block text-[11px] font-semibold truncate ${activeTab === 1 ? 'text-red-100' : 'text-slate-500'}`}>
+          <span className={`block text-[11px] font-semibold truncate ${activeTab === 1 ? 'text-accent-100' : 'text-slate-500'}`}>
             {inn1BattingTeam}
           </span>
         </button>
@@ -106,12 +106,12 @@ export default function MatchSummary({ match, players, onBack, onNewMatch, showT
             onClick={() => setActiveTab(2)}
             className={`flex-1 py-2 px-3 rounded-md border-2 transition text-center ${
               activeTab === 2
-                ? 'bg-red-600 text-white border-red-600'
+                ? 'bg-accent-600 text-white border-accent-600'
                 : 'bg-white text-slate-700 border-slate-400 hover:border-slate-500'
             }`}
           >
             <span className="block text-xs font-black truncate">2nd Innings</span>
-            <span className={`block text-[11px] font-semibold truncate ${activeTab === 2 ? 'text-red-100' : 'text-slate-500'}`}>
+            <span className={`block text-[11px] font-semibold truncate ${activeTab === 2 ? 'text-accent-100' : 'text-slate-500'}`}>
               {inn2BattingTeam}
             </span>
           </button>

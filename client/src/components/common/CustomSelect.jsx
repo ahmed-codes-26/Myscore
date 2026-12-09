@@ -64,9 +64,9 @@ export default function CustomSelect({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full bg-white border rounded-md px-3 py-2 text-xs font-bold flex items-center justify-between gap-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1 ${
+        className={`w-full bg-white border rounded-md px-3 py-2 text-xs font-bold flex items-center justify-between gap-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-1 ${
           isOpen
-            ? 'border-red-500 ring-2 ring-red-100 text-slate-900'
+            ? 'border-accent-500 ring-2 ring-accent-100 text-slate-900'
             : 'border-slate-400 text-slate-800 hover:border-slate-400'
         } ${disabled ? 'opacity-40 cursor-not-allowed bg-slate-50' : 'cursor-pointer'} ${buttonClassName}`}
       >
@@ -81,7 +81,7 @@ export default function CustomSelect({
 
         {/* Custom Red Chevron */}
         <svg
-          className={`w-4 h-4 text-red-600 shrink-0 transition-transform duration-200 ${
+          className={`w-4 h-4 text-accent-600 shrink-0 transition-transform duration-200 ${
             isOpen ? 'rotate-180' : ''
           }`}
           fill="none"
@@ -112,7 +112,7 @@ export default function CustomSelect({
                     onClick={() => handleSelect(opt.value)}
                     className={`w-full text-left px-2.5 py-2 rounded-md text-xs font-semibold flex items-center justify-between transition ${
                       isSelected
-                        ? 'bg-red-50 text-red-600 font-bold'
+                        ? 'bg-accent-50 text-accent-600 font-bold'
                         : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
                     }`}
                   >
@@ -125,7 +125,7 @@ export default function CustomSelect({
                       )}
                     </span>
                     {isSelected && (
-                      <span className="text-red-600 font-black text-xs">✓</span>
+                      <span className="text-accent-600 font-black text-xs">✓</span>
                     )}
                   </button>
                 );

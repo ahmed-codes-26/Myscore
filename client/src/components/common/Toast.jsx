@@ -18,9 +18,9 @@ export default function Toast({ message, type = 'info', onClose }) {
 
   const bgColors = {
     info: 'bg-slate-900 border-slate-400 text-white',
-    success: 'bg-red-600 border-red-700 text-white',
-    warning: 'bg-red-700 border-red-800 text-white',
-    danger: 'bg-red-800 border-red-900 text-white'
+    success: 'bg-accent-600 border-accent-700 text-white',
+    warning: 'bg-amber-50 border-amber-200 text-amber-900',
+    danger: 'bg-red-50 border-red-200 text-[#9f4146]'
   };
 
   return (

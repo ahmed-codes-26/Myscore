@@ -12,5 +12,5 @@ export default function DeleteButton({ label, confirmation, onDelete, showToast 
     catch (error) { showToast(error.message || 'Could not delete the record.', 'danger'); }
     finally { pending.current = false; setBusy(false); }
   };
-  return <button type="button" onClick={remove} disabled={busy} className="min-h-11 rounded-md border border-red-200 px-3 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-50">{busy ? 'Deleting...' : label}</button>;
+  return <button type="button" onClick={remove} disabled={busy} className="min-h-11 rounded-md border border-current px-3 text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-50">{busy ? 'Deleting...' : label}</button>;
 }

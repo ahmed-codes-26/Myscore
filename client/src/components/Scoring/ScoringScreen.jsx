@@ -636,21 +636,21 @@ export default function ScoringScreen({
       <button
         type="button"
         onClick={(e) => handleRecordBall({ runsOffBat: 4 }, e)}
-        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-red-50 text-red-600 font-mono font-black text-2xl sm:text-3xl rounded-md border border-slate-400 flex items-center justify-center transition"
+        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-accent-50 text-accent-600 font-mono font-black text-2xl sm:text-3xl rounded-md border border-slate-400 flex items-center justify-center transition"
       >
         4
       </button>
       <button
         type="button"
         onClick={(e) => handleRecordBall({ runsOffBat: 6 }, e)}
-        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-red-50 text-red-600 font-mono font-black text-2xl sm:text-3xl rounded-md border border-slate-400 flex items-center justify-center transition"
+        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-accent-50 text-accent-600 font-mono font-black text-2xl sm:text-3xl rounded-md border border-slate-400 flex items-center justify-center transition"
       >
         6
       </button>
       <button
         type="button"
         onClick={(e) => handleRecordBall({ extraType: EXTRA_TYPES.WIDE }, e)}
-        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-red-50 text-red-600 font-bold text-lg sm:text-xl rounded-md border border-slate-400 flex items-center justify-center transition"
+        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-accent-50 text-accent-600 font-bold text-lg sm:text-xl rounded-md border border-slate-400 flex items-center justify-center transition"
       >
         wd
       </button>
@@ -662,14 +662,14 @@ export default function ScoringScreen({
           handleKeypadPressAnimation(e);
           setShowNoBallModal(true);
         }}
-        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-red-50 text-red-600 font-bold text-xs sm:text-sm md:text-base rounded-md border border-slate-400 flex items-center justify-center transition text-center px-1"
+        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-white hover:bg-accent-50 text-accent-600 font-bold text-xs sm:text-sm md:text-base rounded-md border border-slate-400 flex items-center justify-center transition text-center px-1"
       >
         No Ball
       </button>
       <button
         type="button"
         onClick={handleOpenWicketModal}
-        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-red-600 hover:bg-red-700 text-white font-black text-xs sm:text-sm md:text-base uppercase tracking-wider rounded-md flex items-center justify-center transition text-center px-1"
+        className="touch-btn h-[72px] sm:h-[80px] md:h-[84px] lg:h-[92px] w-full bg-red-600 hover:bg-red-700 text-white font-black text-xs sm:text-sm md:text-base uppercase tracking-wider rounded-md border border-red-600 flex items-center justify-center transition text-center px-1"
       >
         Wicket
       </button>
@@ -695,7 +695,7 @@ export default function ScoringScreen({
           <div className="px-2 pt-2 space-y-2">
             {/* Top row: 1st/2nd tag & Batting Team Name */}
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-red-100 text-red-700 shrink-0">
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-accent-100 text-accent-700 shrink-0">
                 {innings === 1 ? '1st Innings' : '2nd Innings'}
               </span>
               <span
@@ -718,7 +718,7 @@ export default function ScoringScreen({
 
             {/* 2nd Innings Target Info */}
             {innings === 2 && state.target && (
-              <div className="text-center text-xs sm:text-sm font-bold text-red-600 pt-2 border-t-2 border-slate-100 whitespace-nowrap overflow-hidden text-ellipsis">
+              <div className="text-center text-xs sm:text-sm font-bold text-accent-600 pt-2 border-t-2 border-slate-100 whitespace-nowrap overflow-hidden text-ellipsis">
                 Target: {state.target} • Need {state.runsNeeded} off {state.ballsRemaining} balls
                 {state.requiredRate && <span className="text-slate-500 ml-1 font-normal">(RRR {state.requiredRate})</span>}
               </div>
@@ -726,7 +726,7 @@ export default function ScoringScreen({
 
             {/* Free Hit Banner */}
             {state.isFreeHitNext && (
-              <div className="text-center text-xs font-black uppercase tracking-wider py-1.5 rounded-md bg-red-600 text-white animate-pulse">
+              <div className="text-center text-xs font-black uppercase tracking-wider py-1.5 rounded-md bg-accent-600 text-white animate-pulse">
                 ⚡ Free Hit Delivery
               </div>
             )}
@@ -765,17 +765,17 @@ export default function ScoringScreen({
                 title="Click to declare / replace batsman"
               >
                 <div className="flex items-center gap-1 font-bold text-sm sm:text-base text-slate-900 min-w-0 pr-2">
-                  <span aria-label={isStriker ? 'On strike' : undefined} className="flex h-6 w-3.5 shrink-0 items-center justify-center text-lg leading-none font-black text-red-600">
+                  <span aria-label={isStriker ? 'On strike' : undefined} className="flex h-6 w-3.5 shrink-0 items-center justify-center text-lg leading-none font-black text-accent-600">
                     {isStriker ? '*' : ''}
                   </span>
                   <span className="truncate">{getPlayerName(id)}</span>
                   {stat.isDeclared && (
-                    <span className="text-[10px] text-red-600 font-semibold shrink-0">(Resumed)</span>
+                    <span className="text-[10px] text-accent-600 font-semibold shrink-0">(Resumed)</span>
                   )}
                 </div>
                 <div className="flex gap-6 sm:gap-8 font-mono text-sm sm:text-base shrink-0">
-                  <span className="w-10 rounded-md border border-slate-400 bg-slate-50 py-0.5 text-center font-black text-slate-900">{stat.runs}</span>
-                  <span className="w-10 rounded-md border border-slate-400 bg-slate-50 py-0.5 text-center font-medium text-slate-600">{stat.balls}</span>
+                  <span className="w-10 py-0.5 text-center font-black text-slate-900">{stat.runs}</span>
+                  <span className="w-10 py-0.5 text-center font-medium text-slate-600">{stat.balls}</span>
                 </div>
               </div>
             ))}
@@ -793,12 +793,12 @@ export default function ScoringScreen({
                 <button
                   type="button"
                   onClick={() => setShowBowlerModal(true)}
-                  className="font-bold text-sm sm:text-base text-slate-900 hover:text-red-600 transition truncate text-left"
+                  className="font-bold text-sm sm:text-base text-slate-900 hover:text-accent-600 transition truncate text-left"
                   title="Click to change bowler"
                 >
                   <span className="truncate">{getPlayerName(activeBowlerId)}</span>
                   {pendingNextBowlerId && (
-                    <span className="ml-1 text-[11px] text-red-600 font-normal shrink-0">(Next)</span>
+                    <span className="ml-1 text-[11px] text-accent-600 font-normal shrink-0">(Next)</span>
                   )}
                 </button>
               </div>
@@ -820,9 +820,9 @@ export default function ScoringScreen({
                     key={idx}
                     className={`min-w-8 h-8 px-2 rounded-md flex items-center justify-center font-mono text-xs font-bold border shrink-0 ${
                       chip.chipClass === 'wicket'
-                        ? 'bg-red-600 text-white border-red-600'
+                        ? 'bg-accent-600 text-white border-accent-600'
                         : chip.chipClass === 'extra'
-                        ? 'bg-red-50 text-red-700 border-red-300'
+                        ? 'bg-accent-50 text-accent-700 border-accent-300'
                         : chip.chipClass === 'four' || chip.chipClass === 'six'
                         ? 'bg-slate-900 text-white border-slate-400'
                         : 'bg-slate-100 text-slate-800 border-slate-400'
@@ -840,7 +840,7 @@ export default function ScoringScreen({
         {/* RIGHT COLUMN: KEYPAD (Laptop View md+) & Insights */}
         {/* ======================================================== */}
         <div className="hidden md:block md:col-span-5 space-y-4">
-          <div className="bg-white border-2 border-black rounded-lg p-4 lg:p-5 space-y-3 sticky top-20">
+          <div className="bg-white p-4 lg:p-5 space-y-3 sticky top-20">
             <div className="flex items-center justify-between pb-2 border-b-2 border-slate-100">
               <span className="text-xs font-black uppercase tracking-wider text-slate-700">
                 Scoring Keypad
@@ -873,8 +873,8 @@ export default function ScoringScreen({
       {/* ======================================================== */}
       {/* MOBILE STICKY BOTTOM KEYPAD (Hidden on Laptop md+) */}
       {/* ======================================================== */}
-      <div className="md:hidden fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 bg-slate-50 p-2.5 sm:p-3 border-t-2 border-black">
-        <div className="max-w-md mx-auto bg-white border-2 border-black rounded-lg p-2.5 sm:p-3 space-y-2">
+      <div className="md:hidden fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 bg-slate-50 p-2.5 sm:p-3">
+        <div className="max-w-md mx-auto bg-white p-2.5 sm:p-3 space-y-2">
           {renderKeypadGrid()}
         </div>
       </div>
@@ -903,7 +903,7 @@ export default function ScoringScreen({
                     setShowNoBallModal(false);
                     handleRecordBall({ extraType: EXTRA_TYPES.NO_BALL, runsOffBat: runs });
                   }}
-                  className="py-3 rounded-md border border-slate-400 font-mono font-black text-base hover:bg-red-50 hover:text-red-600 hover:border-red-400 active:opacity-90 transition"
+                  className="py-3 rounded-md border border-slate-400 font-mono font-black text-base hover:bg-accent-50 hover:text-accent-600 hover:border-accent-400 active:opacity-90 transition"
                 >
                   +{runs}
                 </button>
@@ -941,7 +941,7 @@ export default function ScoringScreen({
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700">Choose Replacement Batsman</label>
               {declareEligibleList.length === 0 ? (
-                <p className="text-xs text-red-600 font-semibold py-2">
+                <p className="text-xs text-accent-600 font-semibold py-2">
                   No other batsmen available in squad!
                 </p>
               ) : (
@@ -973,7 +973,7 @@ export default function ScoringScreen({
                 type="button"
                 disabled={declareEligibleList.length === 0}
                 onClick={handleConfirmDeclare}
-                className="px-5 py-2.5 bg-red-600 text-white font-black rounded-md text-xs hover:bg-red-700 disabled:opacity-50 transition"
+                className="px-5 py-2.5 bg-accent-600 text-white font-black rounded-md text-xs hover:bg-accent-700 disabled:opacity-50 transition"
               >
                 Declare & Replace
               </button>
@@ -991,7 +991,7 @@ export default function ScoringScreen({
             ref={wicketModalRef}
             className="my-auto bg-white border border-black rounded-2xl w-full max-w-sm p-3 space-y-4"
           >
-            <h3 className="text-base font-black text-red-600">
+            <h3 className="text-base font-black text-accent-600">
               Record Wicket
             </h3>
 
@@ -1011,7 +1011,7 @@ export default function ScoringScreen({
                       onClick={() => setWicketType(t)}
                       className={`py-2.5 px-1 rounded-md text-xs font-black capitalize border transition ${
                         wicketType === t
-                          ? 'bg-red-600 text-white border-red-600'
+                          ? 'bg-accent-600 text-white border-accent-600'
                           : 'bg-white text-slate-700 border-slate-400 hover:border-slate-500'
                       }`}
                     >
@@ -1031,7 +1031,7 @@ export default function ScoringScreen({
                       onClick={() => setOutBatsmanId(state.strikerId)}
                       className={`py-2 px-2 rounded-md text-xs font-bold border transition ${
                         outBatsmanId === state.strikerId
-                          ? 'bg-red-50 text-red-600 border-red-500'
+                          ? 'bg-accent-50 text-accent-600 border-accent-500'
                           : 'bg-white text-slate-600 border-slate-400'
                       }`}
                     >
@@ -1042,7 +1042,7 @@ export default function ScoringScreen({
                       onClick={() => setOutBatsmanId(state.nonStrikerId)}
                       className={`py-2 px-2 rounded-md text-xs font-bold border transition ${
                         outBatsmanId === state.nonStrikerId
-                          ? 'bg-red-50 text-red-600 border-red-500'
+                          ? 'bg-accent-50 text-accent-600 border-accent-500'
                           : 'bg-white text-slate-600 border-slate-400'
                       }`}
                     >
@@ -1102,7 +1102,7 @@ export default function ScoringScreen({
               <button
                 type="button"
                 onClick={handleConfirmWicket}
-                className="px-5 py-2.5 bg-red-600 hover:bg-red-700 font-black text-white rounded-md text-xs transition"
+                className="px-5 py-2.5 bg-accent-600 hover:bg-accent-700 font-black text-white rounded-md text-xs transition"
               >
                 Confirm Wicket
               </button>
@@ -1145,7 +1145,7 @@ export default function ScoringScreen({
                       isPrevious
                         ? 'opacity-40 cursor-not-allowed bg-slate-50 text-slate-400 border-slate-400'
                         : isSelected
-                        ? 'bg-red-50 text-red-600 border-red-500'
+                        ? 'bg-accent-50 text-accent-600 border-accent-500'
                         : 'bg-white text-slate-800 border-slate-400 hover:border-slate-500'
                     }`}
                   >
@@ -1173,7 +1173,7 @@ export default function ScoringScreen({
               <button
                 type="button"
                 onClick={handleConfirmBowler}
-                className="px-5 py-2.5 bg-red-600 text-white font-black rounded-md text-xs hover:bg-red-700 transition"
+                className="px-5 py-2.5 bg-accent-600 text-white font-black rounded-md text-xs hover:bg-accent-700 transition"
               >
                 Confirm Bowler
               </button>
@@ -1195,13 +1195,13 @@ export default function ScoringScreen({
               1st Innings Complete!
             </h3>
             <div className="py-2">
-              <span className="text-5xl font-black font-mono text-red-600">
+              <span className="text-5xl font-black font-mono text-accent-600">
                 {state.runs}
               </span>
               <p className="text-xs font-bold text-slate-600 mt-1">
                 {battingTeamName} scored {state.runs}/{state.wickets} in {state.oversText} overs.
               </p>
-              <div className="mt-4 p-4 bg-red-50 rounded-md border-2 border-red-200">
+              <div className="mt-4 p-4 bg-accent-50 rounded-md border-2 border-accent-200">
                 <span className="text-xs font-bold text-slate-700">Target for {bowlingTeamName}:</span>
                 <p className="text-3xl font-black font-mono text-slate-900 mt-0.5">
                   {state.runs + 1} runs
@@ -1212,7 +1212,7 @@ export default function ScoringScreen({
             <button
               type="button"
               onClick={handleStartSecondInnings}
-              className="w-full py-3.5 bg-red-600 hover:bg-red-700 text-white font-black text-sm rounded-md transition active:opacity-90"
+              className="w-full py-3.5 bg-accent-600 hover:bg-accent-700 text-white font-black text-sm rounded-md transition active:opacity-90"
             >
               Start 2nd Innings
             </button>
@@ -1276,7 +1276,7 @@ export default function ScoringScreen({
             <button
               type="button"
               onClick={handleConfirmSecondInningsOpeners}
-              className="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-black text-xs rounded-md transition active:opacity-90"
+              className="w-full py-3 bg-accent-600 hover:bg-accent-700 text-white font-black text-xs rounded-md transition active:opacity-90"
             >
               Start Chasing
             </button>

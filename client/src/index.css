@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --accent-50: 240 253 250;
+  --accent-100: 204 251 241;
+  --accent-200: 153 246 228;
+  --accent-300: 94 234 212;
+  --accent-400: 45 212 191;
+  --accent-500: 20 184 166;
+  --accent-600: 15 118 110;
+  --accent-700: 17 94 89;
+  --accent-800: 17 94 89;
+  --accent-900: 19 78 74;
+}
+
 @layer base {
   @media (min-width: 768px) {
     html {
@@ -56,6 +69,16 @@
   * {
     scrollbar-width: thin;
     scrollbar-color: #64748b transparent;
+  }
+}
+
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  * {
+    scrollbar-width: none;
+  }
+
+  ::-webkit-scrollbar {
+    display: none;
   }
 }
 

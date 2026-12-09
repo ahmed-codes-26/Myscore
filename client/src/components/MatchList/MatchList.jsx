@@ -67,29 +67,29 @@ export default function MatchList({ onSelectMatch, onReuseTeams, onNewMatch, onM
   return <div className="mx-auto md:max-w-4xl">
     <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2">
       <h2 className="text-xl font-black tracking-tight text-slate-900">Matches</h2>
-      <button type="button" onClick={onNewMatch} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-600 px-3 text-sm font-bold text-white hover:bg-red-700 active:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
+      <button type="button" onClick={onNewMatch} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent-600 px-3 text-sm font-bold text-white hover:bg-accent-700 active:bg-accent-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600">
         <span aria-hidden="true" className="text-lg leading-none">+</span>
         New match
       </button>
     </div>
     <div className="space-y-3">
       {live.map(({ match, error: scoreError }) => <section key={match._id} className="space-y-2 border-y border-black bg-white px-3 py-3">
-        <p className="text-xs font-black text-red-600">Match is live</p>
+        <p className="text-xs font-black text-accent-600">Match is live</p>
         <h3 className="break-words text-base font-black">{match.team1?.name || 'Team 1'} vs {match.team2?.name || 'Team 2'}</h3>
         <p className="text-sm text-slate-600">Do you want to continue?</p>
         <div className="flex flex-wrap items-center gap-3">
-          {scoreError ? <p role="alert" className="text-sm text-red-700">Score unavailable: {scoreError}</p> : <button type="button" onClick={() => onSelectMatch(match)} className="min-h-11 rounded-md bg-red-600 px-4 py-2 text-sm font-black text-white hover:bg-red-700">Continue match</button>}
+          {scoreError ? <p role="alert" className="text-sm text-red-700">Score unavailable: {scoreError}</p> : <button type="button" onClick={() => onSelectMatch(match)} className="min-h-11 rounded-md bg-accent-600 px-4 py-2 text-sm font-black text-white hover:bg-accent-700">Continue match</button>}
           {deleteControl(match)}
         </div>
       </section>)}
       {loading ? <p className="py-8 text-center text-sm text-slate-500">Loading matches...</p> : error ? <p role="alert" className="py-8 text-center text-sm text-red-700">Match history could not be loaded. Please reload to try again.</p> : history.length === 0 ? <p className="border-y border-black bg-white px-3 py-3 text-sm text-slate-600">No completed matches yet. Start a new match above.</p> : <div className="grid gap-4 md:grid-cols-2">
         {history.map(({ match, first, second, firstTeam, secondTeam, error: scoreError }) => <article key={match._id} className="min-w-0 space-y-3 border-y border-black bg-white px-3 py-3">
           <h4 className="break-words text-base font-black text-slate-900">{match.team1?.name || 'Team 1'} vs {match.team2?.name || 'Team 2'}</h4>
-          <p className="break-words text-sm font-black text-red-600">{match.result?.summary?.replace(/[!]+$/, '') || match.status}</p>
+          <p className="break-words text-sm font-black text-accent-600">{match.result?.summary?.replace(/[!]+$/, '') || match.status}</p>
           {scoreError ? <p role="alert" className="text-sm text-red-700">Score unavailable: {scoreError}</p> : <div className="grid grid-cols-2 gap-2"><ScoreTotal name={firstTeam.name} state={first} /><ScoreTotal name={secondTeam.name} state={second} /></div>}
           <button type="button" disabled={reuseLoading} onClick={() => reviewTeams(match)} className="min-h-11 w-full rounded-md border border-slate-400 px-3 text-sm font-black text-slate-900 active:bg-slate-100 disabled:opacity-50">Reuse teams</button>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            {!scoreError && <button type="button" onClick={() => onSelectMatch(match)} className="min-h-11 rounded-md px-3 text-sm font-black text-red-600 hover:bg-red-50">View scorecard</button>}
+            {!scoreError && <button type="button" onClick={() => onSelectMatch(match)} className="min-h-11 rounded-md px-3 text-sm font-black text-accent-600 hover:bg-accent-50">View scorecard</button>}
             {deleteControl(match)}
           </div>
         </article>)}
@@ -109,7 +109,7 @@ export default function MatchList({ onSelectMatch, onReuseTeams, onNewMatch, onM
         </div>
         <div className="sticky bottom-0 grid grid-cols-2 gap-2 border-t border-black bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <button type="button" onClick={() => confirmTeams(true)} className="min-h-12 rounded-md border border-slate-400 px-2 text-sm font-bold active:bg-slate-100">Change teams</button>
-          <button type="button" autoFocus disabled={!reuse.team1.playerIds.length || !reuse.team2.playerIds.length} onClick={() => confirmTeams(false)} className="min-h-12 rounded-md bg-red-600 px-2 text-sm font-black text-white active:bg-red-700 disabled:opacity-50">Keep teams</button>
+          <button type="button" autoFocus disabled={!reuse.team1.playerIds.length || !reuse.team2.playerIds.length} onClick={() => confirmTeams(false)} className="min-h-12 rounded-md bg-accent-600 px-2 text-sm font-black text-white active:bg-accent-700 disabled:opacity-50">Keep teams</button>
           <button type="button" onClick={() => reuseDialog.current.close()} className="col-span-2 min-h-11 rounded-md text-sm font-bold text-slate-600">Cancel</button>
         </div>
       </>}

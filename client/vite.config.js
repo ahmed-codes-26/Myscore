@@ -12,7 +12,7 @@ export default defineConfig({
         name: 'MyScore - Cricket Scorer',
         short_name: 'MyScore',
         description: 'Offline-first casual cricket scoring app with Last-Man-Batting rule',
-        theme_color: '#dc2626',
+        theme_color: '#0f766e',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',

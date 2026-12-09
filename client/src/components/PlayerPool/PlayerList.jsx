@@ -108,7 +108,7 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Players</h2>
-              <span className="text-xs font-bold px-2.5 py-0.5 bg-red-100 text-red-700 rounded-md">
+              <span className="text-xs font-bold px-2.5 py-0.5 bg-accent-100 text-accent-700 rounded-md">
                 {players.length}
               </span>
             </div>
@@ -120,7 +120,7 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="w-full sm:w-auto px-5 py-3 bg-red-600 hover:bg-red-700 active:opacity-90 text-white font-black text-xs sm:text-sm rounded-md transition text-center shrink-0"
+            className="w-full sm:w-auto px-5 py-3 bg-accent-600 hover:bg-accent-700 active:opacity-90 text-white font-black text-xs sm:text-sm rounded-md transition text-center shrink-0"
           >
             + Add New Player
           </button>
@@ -133,7 +133,7 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
             placeholder="Search players by name or role..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 placeholder-slate-500 focus:outline-none focus:border-red-500 transition"
+            className="w-full bg-slate-50 border border-slate-400 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 placeholder-slate-500 focus:outline-none focus:border-accent-500 transition"
           />
         </div>
       </div>
@@ -153,7 +153,7 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(true)}
-                className="text-xs text-red-600 font-black hover:underline"
+                className="text-xs text-accent-600 font-black hover:underline"
               >
                 Click here to add your first player
               </button>
@@ -174,7 +174,7 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
                       {player.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-bold text-sm text-slate-900 truncate group-hover:text-red-600 transition">
+                      <h3 className="font-bold text-sm text-slate-900 truncate group-hover:text-accent-600 transition">
                         {player.name}
                       </h3>
                       <p className="text-xs text-slate-500 truncate mt-0.5">
@@ -192,7 +192,7 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
                     )}
                     {/* Bold straight-line arrow */}
                     <svg
-                      className="w-4 h-4 text-slate-400 group-hover:text-red-600 shrink-0"
+                      className="w-4 h-4 text-slate-400 group-hover:text-accent-600 shrink-0"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -223,14 +223,14 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
                       <tr
                         key={player._id}
                         onClick={() => handleSelectPlayer(player)}
-                        className="hover:bg-red-50/50 cursor-pointer transition group"
+                        className="hover:bg-accent-50/50 cursor-pointer transition group"
                       >
                         <td className="py-3.5 pr-3">
                           <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-md bg-slate-100 border border-slate-400 group-hover:border-red-300 text-slate-800 font-black flex items-center justify-center text-xs shrink-0 transition">
+                            <div className="w-9 h-9 rounded-md bg-slate-100 border border-slate-400 group-hover:border-accent-300 text-slate-800 font-black flex items-center justify-center text-xs shrink-0 transition">
                               {player.name.charAt(0).toUpperCase()}
                             </div>
-                            <span className="font-bold text-slate-900 group-hover:text-red-600 transition">
+                            <span className="font-bold text-slate-900 group-hover:text-accent-600 transition">
                               {player.name}
                             </span>
                           </div>
@@ -251,7 +251,7 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
                                 <button
                                   type="button"
                                   onClick={(e) => handleMakePermanent(e, player)}
-                                  className="text-xs text-red-600 font-bold hover:underline"
+                                  className="text-xs text-accent-600 font-bold hover:underline"
                                 >
                                   Make Permanent
                                 </button>
@@ -259,7 +259,7 @@ export default function PlayerList({ onPlayerAdded, showToast }) {
                             )}
                             {/* Bold straight-line arrow */}
                             <svg
-                              className="w-4 h-4 text-slate-400 group-hover:text-red-600 group-hover:translate-x-0.5 shrink-0 transition"
+                              className="w-4 h-4 text-slate-400 group-hover:text-accent-600 group-hover:translate-x-0.5 shrink-0 transition"
                               viewBox="0 0 24 24"
                               fill="none"
                               stroke="currentColor"

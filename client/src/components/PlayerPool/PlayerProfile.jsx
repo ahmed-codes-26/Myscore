@@ -129,7 +129,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
                 <button
                   type="button"
                   onClick={handleMakePermanent}
-                  className="text-[10px] sm:text-xs bg-red-600 hover:bg-red-700 text-white font-bold px-2.5 py-0.5 rounded-md transition"
+                  className="text-[10px] sm:text-xs bg-accent-600 hover:bg-accent-700 text-white font-bold px-2.5 py-0.5 rounded-md transition"
                 >
                   Make Permanent
                 </button>
@@ -144,7 +144,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
               {player.name}
             </h2>
             <div className="inline-block mt-1">
-              <span className="text-xs font-bold px-2.5 py-1 bg-red-50 text-red-700 rounded-md border border-red-200">
+              <span className="text-xs font-bold px-2.5 py-1 bg-accent-50 text-accent-700 rounded-md border border-accent-200">
                 {player.role || 'Player'}
               </span>
             </div>
@@ -171,7 +171,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
             <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900">
               Batting Career
             </h3>
-            <span className="text-xs font-mono font-black text-red-600 bg-red-50 px-2.5 py-0.5 rounded-md border border-red-200">
+            <span className="text-xs font-mono font-black text-accent-600 bg-accent-50 px-2.5 py-0.5 rounded-md border border-accent-200">
               SR {batting.strikeRate}
             </span>
           </div>
@@ -270,7 +270,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
                     <div style={{ width: `${sixesPct}%` }} className="bg-slate-900 h-full" title={`6s: ${sixesPct}%`} />
                   )}
                   {foursPct > 0 && (
-                    <div style={{ width: `${foursPct}%` }} className="bg-red-600 h-full" title={`4s: ${foursPct}%`} />
+                    <div style={{ width: `${foursPct}%` }} className="bg-accent-600 h-full" title={`4s: ${foursPct}%`} />
                   )}
                   {singlesPct > 0 && (
                     <div style={{ width: `${singlesPct}%` }} className="bg-slate-400 h-full" title={`1s/2s/3s: ${singlesPct}%`} />
@@ -290,8 +290,8 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
                 </div>
 
                 <div className="bg-slate-50 border border-slate-400 rounded-lg p-2.5">
-                  <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-red-600">
-                    <span className="w-2 h-2 rounded-md bg-red-600 shrink-0" />
+                  <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-accent-600">
+                    <span className="w-2 h-2 rounded-md bg-accent-600 shrink-0" />
                     <span>4s</span>
                   </div>
                   <span className="text-base font-black font-mono text-slate-900 mt-0.5 block">{runsInFours}</span>
@@ -369,8 +369,8 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
               </h3>
               <p className="text-[11px] text-slate-500">Runs scored across recent matches</p>
             </div>
-            <span className="text-xs font-bold text-red-600 flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-md bg-red-600 inline-block" /> Runs
+            <span className="text-xs font-bold text-accent-600 flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-md bg-accent-600 inline-block" /> Runs
             </span>
           </div>
 
