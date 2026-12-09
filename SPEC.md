@@ -36,7 +36,6 @@ No Firebase, no third-party backend, no signup/login, no extra cloud services.
 ```
 cricket-scorer/
 ├── package.json                  # Root scripts, concurrently
-├── .env.example                  # Optional PORT=5000
 ├── .gitignore
 ├── README.md
 ├── SPEC.md

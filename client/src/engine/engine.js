@@ -19,7 +19,7 @@ import {
  *
  * @param {Object} rawRules - Match configuration rules
  * @param {Array<Object>} events - Ordered array of event objects (delivery and swap)
- * @param {Array<string>} teamPlayerIds - Batting team player IDs (length = playersPerSide)
+ * @param {Array<string>} teamPlayerIds - Batting team player IDs
  * @param {Array<string>} bowlingPlayerIds - Bowling team player IDs
  * @param {Object} [options] - Initial openers, target, etc.
  * @returns {Object} Full innings state
@@ -27,7 +27,9 @@ import {
 export function computeInningsState(rawRules, events = [], teamPlayerIds = [], bowlingPlayerIds = [], options = {}) {
   options = options || {};
   const rules = mergeRules(rawRules);
-  const { playersPerSide, oversPerInnings, lastManBatsAlone } = rules;
+  const { oversPerInnings, lastManBatsAlone } = rules;
+  const battingSideSize = Math.min(rules.playersPerSide, teamPlayerIds.length || rules.playersPerSide);
+  const wicketLimit = lastManBatsAlone ? battingSideSize : Math.max(1, battingSideSize - 1);
   const maxLegalBalls = oversPerInnings * 6;
 
   // Filter out soft-deleted events
@@ -68,7 +70,7 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
 
   // Determine openers
   let strikerId = options.openingStrikerId || teamPlayerIds[0] || null;
-  let nonStrikerId = (playersPerSide === 1)
+  let nonStrikerId = (battingSideSize === 1)
     ? null
     : (options.openingNonStrikerId || (teamPlayerIds[1] || null));
   let currentBowlerId = options.openingBowlerId || bowlingPlayerIds[0] || null;
@@ -80,13 +82,7 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
   let needBowlerSelection = false;
   let needBatsmanSelection = false;
   let isFreeHitNext = false;
-  let isLastManMode = Boolean(lastManBatsAlone && (wickets === playersPerSide - 1));
-
-  // If playersPerSide = 1, single batsman bats alone from ball one
-  if (playersPerSide === 1 && lastManBatsAlone) {
-    isLastManMode = true;
-    nonStrikerId = null;
-  }
+  let isLastManMode = Boolean(lastManBatsAlone && battingSideSize === 1);
 
   const extras = {
     wides: 0,
@@ -300,12 +296,11 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
       });
 
       // Check if innings ends on wickets
-      const wicketLimit = lastManBatsAlone ? playersPerSide : Math.max(1, playersPerSide - 1);
       if (wickets >= wicketLimit) {
         inningsStatus = INNINGS_STATUS.ALL_OUT;
       } else {
         // Check Last-Man-Batting transition
-        if (lastManBatsAlone && wickets === playersPerSide - 1) {
+        if (lastManBatsAlone && wickets === wicketLimit - 1) {
           isLastManMode = true;
           // Surviving batsman continues alone as striker
           if (outPlayerId === strikerId) {
@@ -423,6 +418,8 @@ export function computeInningsState(rawRules, events = [], teamPlayerIds = [], b
     strikerId,
     nonStrikerId: isLastManMode ? null : nonStrikerId,
     isLastManMode,
+    wicketLimit,
+    needsReplacementOnWicket: wickets + 1 < wicketLimit - (lastManBatsAlone ? 1 : 0),
 
     currentBowlerId,
     previousBowlerId,

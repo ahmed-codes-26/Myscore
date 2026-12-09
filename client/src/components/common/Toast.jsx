@@ -17,7 +17,7 @@ export default function Toast({ message, type = 'info', onClose }) {
   if (!message) return null;
 
   const bgColors = {
-    info: 'bg-slate-900 border-slate-700 text-white',
+    info: 'bg-slate-900 border-slate-400 text-white',
     success: 'bg-red-600 border-red-700 text-white',
     warning: 'bg-red-700 border-red-800 text-white',
     danger: 'bg-red-800 border-red-900 text-white'
@@ -27,7 +27,7 @@ export default function Toast({ message, type = 'info', onClose }) {
     <div className="fixed top-5 right-5 z-50 pointer-events-none">
       <div
         ref={toastRef}
-        className={`px-4 py-2.5 rounded-md border shadow-xl flex items-center gap-2.5 text-xs font-bold pointer-events-auto ${
+        className={`px-4 py-2.5 rounded-md border flex items-center gap-2.5 text-xs font-bold pointer-events-auto ${
           bgColors[type] || bgColors.info
         }`}
       >

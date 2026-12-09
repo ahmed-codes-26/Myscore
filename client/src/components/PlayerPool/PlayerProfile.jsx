@@ -105,13 +105,13 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
   const runsLinePoints = getPoints(m => m.batting?.runs || 0, maxMatchRuns);
 
   return (
-    <div className="max-w-md lg:max-w-5xl mx-auto p-1 sm:p-2 space-y-4 sm:space-y-5 font-sans text-slate-900 pb-20">
+    <div className="md:max-w-md lg:max-w-5xl mx-auto pt-1 space-y-4 sm:space-y-5 font-sans text-slate-900 pb-20">
       {stats?.failedMatches?.length > 0 && <div role="alert" className="border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
         <p className="font-bold">Incomplete statistics: {stats.failedMatches.length} saved match(es) could not be calculated. Totals below include only readable matches. PDF export is unavailable until these records are resolved.</p>
         <ul className="list-inside list-disc">{stats.failedMatches.map(m => <li key={m.matchId}>{m.title}: {m.error}</li>)}</ul>
       </div>}
       {/* Top Banner Card */}
-      <div className="bg-white border-2 border-slate-300 rounded-lg p-2 sm:p-3 shadow-sm space-y-4">
+      <div className="border-y border-black bg-white px-3 py-3 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
 <BackButton onClick={onBack}>Back to Players</BackButton>
 
@@ -129,7 +129,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
                 <button
                   type="button"
                   onClick={handleMakePermanent}
-                  className="text-[10px] sm:text-xs bg-red-600 hover:bg-red-700 text-white font-bold px-2.5 py-0.5 rounded-md transition shadow-xs"
+                  className="text-[10px] sm:text-xs bg-red-600 hover:bg-red-700 text-white font-bold px-2.5 py-0.5 rounded-md transition"
                 >
                   Make Permanent
                 </button>
@@ -151,11 +151,11 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
           </div>
 
           <div className="flex gap-2.5">
-            <div className="flex-1 sm:flex-none bg-slate-50 border-2 border-slate-200 rounded-lg px-4 py-2.5 text-center min-w-[90px]">
+            <div className="flex-1 sm:flex-none bg-slate-50 border border-slate-400 rounded-lg px-4 py-2.5 text-center min-w-[90px]">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Matches</span>
               <span className="text-xl font-black font-mono text-slate-900">{stats?.totalMatches || 0}</span>
             </div>
-            <div className="flex-1 sm:flex-none bg-slate-50 border-2 border-slate-200 rounded-lg px-4 py-2.5 text-center min-w-[90px]">
+            <div className="flex-1 sm:flex-none bg-slate-50 border border-slate-400 rounded-lg px-4 py-2.5 text-center min-w-[90px]">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Innings</span>
               <span className="text-xl font-black font-mono text-slate-900">{batting.innings || 0}</span>
             </div>
@@ -166,7 +166,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
       {/* Career Overview Stats: 2 Columns on mobile (spacious and clear!), 2 Columns on laptop */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Batting Card */}
-        <div className="bg-white border-2 border-slate-300 rounded-lg p-2 sm:p-3 shadow-sm space-y-3.5">
+        <div className="border-y border-black bg-white px-3 py-3 space-y-3.5">
           <div className="flex items-center justify-between border-b-2 border-slate-100 pb-2.5">
             <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900">
               Batting Career
@@ -178,27 +178,27 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
 
           {/* 2-Column Grid on Mobile for Maximum Breathing Room */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-center">
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50 border border-slate-400 rounded-lg p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Runs</span>
               <span className="text-xl font-black font-mono text-slate-900 mt-0.5 block">{batting.runs || 0}</span>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50 border border-slate-400 rounded-lg p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Balls Faced</span>
               <span className="text-xl font-black font-mono text-slate-900 mt-0.5 block">{batting.balls || 0}</span>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50 border border-slate-400 rounded-lg p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Highest Score</span>
               <span className="text-xl font-black font-mono text-slate-900 mt-0.5 block">{batting.highestScore || 0}</span>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50 border border-slate-400 rounded-lg p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Average</span>
               <span className="text-xl font-black font-mono text-slate-900 mt-0.5 block">{batting.average}</span>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50 border border-slate-400 rounded-lg p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Fours (4s)</span>
               <span className="text-xl font-black font-mono text-slate-900 mt-0.5 block">{batting.fours || 0}</span>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50 border border-slate-400 rounded-lg p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Sixes (6s)</span>
               <span className="text-xl font-black font-mono text-slate-900 mt-0.5 block">{batting.sixes || 0}</span>
             </div>
@@ -206,39 +206,39 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
         </div>
 
         {/* Bowling Card */}
-        <div className="bg-white border-2 border-slate-300 rounded-lg p-2 sm:p-3 shadow-sm space-y-3.5">
+        <div className="border-y border-black bg-white px-3 py-3 space-y-3.5">
           <div className="flex items-center justify-between border-b-2 border-slate-100 pb-2.5">
             <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900">
               Bowling Career
             </h3>
-            <span className="text-xs font-mono font-black text-slate-900 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200">
+            <span className="text-xs font-mono font-black text-slate-900 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-400">
               Econ {bowling.economy}
             </span>
           </div>
 
           {/* 2-Column Grid on Mobile */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-center">
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50 border border-slate-400 rounded-lg p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Wickets</span>
               <span className="text-xl font-black font-mono text-slate-900 mt-0.5 block">{bowling.wickets || 0}</span>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50 border border-slate-400 rounded-lg p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Overs Bowled</span>
               <span className="text-xl font-black font-mono text-slate-900 mt-0.5 block">{bowling.oversText || '0.0'}</span>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50 border border-slate-400 rounded-lg p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Best Figures</span>
               <span className="text-xl font-black font-mono text-slate-900 mt-0.5 block">{bowling.bestFigures || '0/0'}</span>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50 border border-slate-400 rounded-lg p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Runs Given</span>
               <span className="text-xl font-black font-mono text-slate-900 mt-0.5 block">{bowling.runs || 0}</span>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50 border border-slate-400 rounded-lg p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Average</span>
               <span className="text-xl font-black font-mono text-slate-900 mt-0.5 block">{bowling.average}</span>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50 border border-slate-400 rounded-lg p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Maidens</span>
               <span className="text-xl font-black font-mono text-slate-900 mt-0.5 block">{bowling.maidens || 0}</span>
             </div>
@@ -249,7 +249,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
       {/* Visual Analytics Section */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
         {/* Runs Scoring Distribution (Segmented Bar + Desktop Donut) */}
-        <div className="md:col-span-5 bg-white border-2 border-slate-300 rounded-lg p-2 sm:p-3 shadow-sm space-y-4">
+        <div className="md:col-span-5 border-y border-black bg-white px-3 py-3 space-y-4">
           <div className="border-b-2 border-slate-100 pb-2">
             <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900">
               Scoring Distribution
@@ -265,7 +265,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
             <div className="space-y-4">
               {/* Clean Segmented Bar (Breathable on Mobile & Desktop) */}
               <div className="space-y-1.5">
-                <div className="w-full h-3.5 bg-slate-100 rounded-md overflow-hidden flex shadow-2xs">
+                <div className="w-full h-3.5 bg-slate-100 rounded-md overflow-hidden flex">
                   {sixesPct > 0 && (
                     <div style={{ width: `${sixesPct}%` }} className="bg-slate-900 h-full" title={`6s: ${sixesPct}%`} />
                   )}
@@ -280,7 +280,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
 
               {/* 3 Spacious Stat Pills (Zero Clutter on Mobile) */}
               <div className="grid grid-cols-3 gap-2 text-center pt-1">
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                <div className="bg-slate-50 border border-slate-400 rounded-lg p-2.5">
                   <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-900">
                     <span className="w-2 h-2 rounded-md bg-slate-900 shrink-0" />
                     <span>6s</span>
@@ -289,7 +289,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
                   <span className="text-[10px] text-slate-500 block">{sixesPct}% of runs</span>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                <div className="bg-slate-50 border border-slate-400 rounded-lg p-2.5">
                   <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-red-600">
                     <span className="w-2 h-2 rounded-md bg-red-600 shrink-0" />
                     <span>4s</span>
@@ -298,7 +298,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
                   <span className="text-[10px] text-slate-500 block">{foursPct}% of runs</span>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                <div className="bg-slate-50 border border-slate-400 rounded-lg p-2.5">
                   <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-600">
                     <span className="w-2 h-2 rounded-md bg-slate-400 shrink-0" />
                     <span>Singles</span>
@@ -361,7 +361,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
         </div>
 
         {/* Performance Progression Curve */}
-        <div className="md:col-span-7 bg-white border-2 border-slate-300 rounded-lg p-2 sm:p-3 shadow-sm space-y-3">
+        <div className="md:col-span-7 border-y border-black bg-white px-3 py-3 space-y-3">
           <div className="flex justify-between items-center border-b-2 border-slate-100 pb-2">
             <div>
               <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900">
@@ -437,7 +437,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
       </div>
 
       {/* Match History: Clean Mobile Cards & Spacious Desktop Table */}
-      <div className="bg-white border-2 border-slate-300 rounded-lg p-2 sm:p-3 shadow-sm space-y-4">
+      <div className="border-y border-black bg-white px-3 py-3 space-y-4">
         <div>
           <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900">
             Match History & Log
@@ -456,17 +456,17 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
               {matchLogs.map((log) => (
                 <div
                   key={log.matchId}
-                  className="bg-slate-50 border-2 border-slate-200 rounded-lg p-2 space-y-2.5"
+                  className="-mx-3 border-y border-black bg-slate-50 px-3 py-2 space-y-2.5"
                 >
                   {/* Match Header */}
-                  <div className="flex justify-between items-start gap-2 border-b border-slate-200 pb-2">
+                  <div className="flex justify-between items-start gap-2 border-b border-slate-400 pb-2">
                     <div>
                       <h4 className="font-black text-sm text-slate-900">vs {log.opponent}</h4>
                       <p className="text-[11px] text-slate-400 mt-0.5">
                         {log.date ? new Date(log.date).toLocaleDateString() : 'Match'} • For {log.playerTeam}
                       </p>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-700 shrink-0">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-400 text-slate-700 shrink-0">
                       {log.result || log.status}
                     </span>
                   </div>
@@ -474,7 +474,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
                   {/* Figures Pills */}
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     {/* Batting */}
-                    <div className="bg-white border border-slate-200 rounded-lg p-2.5">
+                    <div className="bg-white border border-slate-400 rounded-lg p-2.5">
                       <span className="text-[10px] font-bold text-slate-400 uppercase block">Batting</span>
                       {log.batting.batted ? (
                         <div className="mt-0.5">
@@ -493,7 +493,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
                     </div>
 
                     {/* Bowling */}
-                    <div className="bg-white border border-slate-200 rounded-lg p-2.5">
+                    <div className="bg-white border border-slate-400 rounded-lg p-2.5">
                       <span className="text-[10px] font-bold text-slate-400 uppercase block">Bowling</span>
                       {log.bowling.bowled ? (
                         <div className="mt-0.5">
@@ -517,7 +517,7 @@ export default function PlayerProfile({ player, onBack, onPlayerUpdated, deleteC
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b-2 border-slate-200 text-xs font-bold text-slate-400 uppercase">
+                  <tr className="border-b-2 border-black text-xs font-bold text-slate-400 uppercase">
                     <th className="py-3 pr-3">Match & Opponent</th>
                     <th className="py-3 px-3 text-right">Batting</th>
                     <th className="py-3 px-3 text-right">Bowling</th>

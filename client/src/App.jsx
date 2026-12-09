@@ -22,6 +22,7 @@ export default function App() {
   const [activeMatch, setActiveMatch] = useState(null);
   const [viewingSummaryMatch, setViewingSummaryMatch] = useState(null);
   const [players, setPlayers] = useState([]);
+  const [reusedSetup, setReusedSetup] = useState(null);
   const [toast, setToast] = useState(null);
 
   const navigateTab = (newTab, options = {}) => {
@@ -34,6 +35,7 @@ export default function App() {
         window.history.pushState(null, '', targetHash);
       }
     }
+    if (newTab !== 'setup') setReusedSetup(null);
     setActiveTab(newTab);
   };
 
@@ -70,6 +72,7 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const tab = getTabFromHash();
+      if (tab !== 'setup') setReusedSetup(null);
       if (tab) {
         setActiveTab(tab);
       } else {
@@ -114,6 +117,11 @@ export default function App() {
     showToast(summary || 'Match completed', 'success');
   };
 
+  const handleReuseTeams = (match, editTeams) => {
+    setReusedSetup({ match, editTeams });
+    navigateTab('setup');
+  };
+
   const handleSelectMatch = (m) => {
     refreshPlayers();
     if (m.status === 'innings1' || m.status === 'innings2') {
@@ -130,7 +138,7 @@ export default function App() {
       <Header setActiveTab={navigateTab} />
       <BottomNavigation activeTab={activeTab} onNavigate={navigateTab} />
 
-        <main className="flex-1 w-full max-w-6xl mx-auto p-1 sm:p-2 md:p-3 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-24 md:pb-24 transition-opacity duration-150">
+        <main className="flex-1 w-full max-w-6xl mx-auto pt-1 md:px-3 md:pt-3 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-24 md:pb-24 transition-opacity duration-150">
           {/* SCORING / LIVE MATCH TAB */}
           {activeTab === 'scoring' && (
             activeMatch ? (
@@ -143,7 +151,7 @@ export default function App() {
                 showToast={showToast}
               />
             ) : (
-              <MatchList onSelectMatch={handleSelectMatch}
+              <MatchList onSelectMatch={handleSelectMatch} onReuseTeams={handleReuseTeams}
               onMatchDeleted={id => { if (activeMatch?._id === id) setActiveMatch(null); }} onNewMatch={() => navigateTab('setup')} showToast={showToast} />
             )
           )}
@@ -151,6 +159,7 @@ export default function App() {
           {/* NEW MATCH SETUP TAB */}
           {activeTab === 'setup' && (
             <MatchSetup
+              reusedSetup={reusedSetup}
               onMatchStarted={handleMatchStarted}
               onPlayerAdded={refreshPlayers}
               showToast={showToast}
@@ -168,7 +177,7 @@ export default function App() {
           {/* MATCHES LIST TAB */}
           {activeTab === 'matches' && (
             <MatchList
-              onSelectMatch={handleSelectMatch}
+              onSelectMatch={handleSelectMatch} onReuseTeams={handleReuseTeams}
               onMatchDeleted={id => { if (activeMatch?._id === id) setActiveMatch(null); }}
               onNewMatch={() => navigateTab('setup')}
               showToast={showToast}

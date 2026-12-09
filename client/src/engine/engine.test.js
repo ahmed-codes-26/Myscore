@@ -517,6 +517,31 @@ describe('Last-Man-Batting Rule', () => {
     assert.equal(state.nonStrikerId, null);
   });
 
+  it('uses the smaller batting roster to decide when a replacement is needed', () => {
+    const rules = { ...DEFAULT_RULES, playersPerSide: 4, lastManBatsAlone: true };
+    const roster = ['p1', 'p2'];
+    const firstWicket = createDeliveryEvent({
+      matchId: MATCH_ID,
+      sequence: 1,
+      wicket: { type: WICKET_TYPES.BOWLED, playerOutId: 'p1' }
+    });
+    const lastWicket = createDeliveryEvent({
+      matchId: MATCH_ID,
+      sequence: 2,
+      wicket: { type: WICKET_TYPES.BOWLED, playerOutId: 'p2' }
+    });
+
+    const opening = computeInningsState(rules, [], roster, BOWL_P);
+    assert.equal(opening.needsReplacementOnWicket, false);
+    const lastMan = computeInningsState(rules, [firstWicket], roster, BOWL_P);
+    assert.equal(lastMan.isLastManMode, true);
+    assert.equal(lastMan.strikerId, 'p2');
+    assert.equal(lastMan.nonStrikerId, null);
+    assert.equal(lastMan.needsReplacementOnWicket, false);
+    const allOut = computeInningsState(rules, [firstWicket, lastWicket], roster, BOWL_P);
+    assert.equal(allOut.inningsStatus, INNINGS_STATUS.ALL_OUT);
+  });
+
   it('last man dismissed -> innings ends (all out at playersPerSide wickets)', () => {
     const rules = { ...DEFAULT_RULES, playersPerSide: 2, oversPerInnings: 2, lastManBatsAlone: true };
     const events = [
